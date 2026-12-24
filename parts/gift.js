@@ -404,7 +404,7 @@ function reset(){
 /* ---------------- wish ----------------
    Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co), ngay trong trang,
    không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
-const WISH_EMAIL = 'vodinhhung400@gmail.com';
+const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay cho địa chỉ email (thư vẫn về Gmail của anh)
 const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
 const WISH_KEY = 'xmas-wish-draft';
 function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
