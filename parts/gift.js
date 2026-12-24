@@ -124,7 +124,7 @@ function computeLayout(){
   const cs = getComputedStyle(GF.root);
   const safeTop = parseFloat(cs.paddingTop) || 0;   // padding-top = var(--safe-top)
   const top = safeTop + 18;
-  const bottom = ((GF.wish && GF.wish.offsetTop) || GF.replay.offsetTop || (H - 90)) - 14;
+  const bottom = H - (parseFloat(cs.paddingBottom) || 0) - 22;
   const copyH = GF.copy.offsetHeight || 160;
   const gap = clamp(H * .028, 14, 30);
   const R = HEART.ratio;
@@ -334,8 +334,7 @@ function openGift(){
     later(() => { GF.state = 'heart'; cls('is-heart'); startHearts({ x: GF.L.cx, y: GF.L.cy }); }, 200);
     later(() => cls('is-title'), 700);
     later(() => cls('is-sub'), 2200);
-    later(() => App.go('finale'), 3400);
-    later(() => cls('is-replay'), 4600);
+    later(() => { App.go('finale'); cls('is-replay'); }, 2900);
     return;
   }
 
@@ -355,8 +354,7 @@ function openGift(){
     later(() => cls('is-boxgone'), 2900);
     later(() => cls('is-title'), asm - 250);
     later(() => cls('is-sub'), asm - 250 + 1800);
-    later(() => App.go('finale'), asm - 250 + 1800 + 1500);
-    later(() => cls('is-replay'), asm - 250 + 1800 + 1500 + 1500);
+    later(() => { App.go('finale'); cls('is-replay'); }, asm - 250 + 1800 + 700);
   }, heartStart);
 }
 
@@ -405,7 +403,7 @@ function reset(){
    Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co), ngay trong trang,
    không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
 const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay cho địa chỉ email (thư vẫn về Gmail của anh)
-const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
+const WISH_SUBJECT = '💌 Bà chã húi vừa gửi thư cho ông già Noel';
 // Web3Forms (web3forms.com): nhập email ở trang đó để nhận Access Key, dán vào đây. Có key thì dùng Web3Forms, không thì dùng FormSubmit.
 const WEB3FORMS_KEY = 'b8ae0ed0-251d-41b8-ba9f-4909a7aa0f9c';
 const WISH_KEY = 'xmas-wish-draft';
@@ -441,12 +439,19 @@ async function sendWish(e){
   for (let attempt = 0; attempt < 2 && !ok; attempt++) {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
-      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+      const where = App.stage === 'memories' ? 'Trang kỷ niệm của chúng mình' : 'Trang trái tim "Điều ước của anh là em"';
       const res = WEB3FORMS_KEY
         ? await fetch('https://api.web3forms.com/submit', {
             method: 'POST', signal: ctl.signal,
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi', 'Thư': wish, 'Gửi lúc': when }),
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi 🎅',
+              '💌 Thư của em': wish,
+              '🕯️ Gửi lúc': when,
+              '🎄 Viết ở': where,
+              '🎁 Việc của anh': 'Biến điều ước này thành sự thật nhé ❤️',
+            }),
           })
         : await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
             method: 'POST', signal: ctl.signal,

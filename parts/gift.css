@@ -3,7 +3,7 @@
   --S:164px;            /* natural (opened) size of the gift box */
   --k:.44;              /* teaser scale  (≈72px) */
   --gf-cx:50%; --gf-cy:38%; --gf-hw:280px; --gf-hh:260px; --gf-ty:62%;
-  pointer-events:none; overflow:hidden; padding-top:var(--safe-top);
+  pointer-events:none; overflow:hidden; padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
 }
 @media (min-width:768px){ #gf-root{ --S:184px; --k:.41; } }
 .gf-root.gf-hard, .gf-root.gf-hard *, .gf-root.gf-hard *::before, .gf-root.gf-hard *::after{
@@ -328,3 +328,10 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-
 .gf-canvas{ z-index:2; }
 .gf-stage{ z-index:3; }
 .gf-replay{ z-index:4; }
+
+/* ---------- buttons sit right under the subtitle ---------- */
+.gf-actions{ display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:clamp(20px, 3.2vh, 30px); }
+.gf-actions .gf-wish, .gf-actions .gf-replay{ position:relative; left:auto; bottom:auto; transform:translateY(12px); }
+.gf-root.is-replay .gf-actions .gf-wish, .gf-root.is-replay .gf-actions .gf-replay{ transform:none; }
+.gf-root.is-replay .gf-actions .gf-replay{ transition-delay:.18s; }
+.gf-root.is-replay .gf-actions button:active{ transform:scale(.97); }

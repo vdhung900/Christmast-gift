@@ -122,7 +122,7 @@ window.App = (() => {
 (() => {
   const btn = document.getElementById('music-toggle');
   const audio = document.getElementById('bgm');
-  let ready = false, wantPlay = false;
+  let ready = false, wantPlay = false, userOff = false;
   audio.addEventListener('canplay', () => { ready = true; btn.hidden = false; });
   audio.addEventListener('loadedmetadata', () => { ready = true; btn.hidden = false; });
   audio.addEventListener('error', () => { btn.hidden = true; });
@@ -137,9 +137,17 @@ window.App = (() => {
     wantPlay = on; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Tắt nhạc nền' : 'Bật nhạc nền');
     if (on){ audio.play().then(() => fadeTo(.7, 1500)).catch(() => set(false)); } else fadeTo(0, 600);
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); set(!wantPlay); });
+  btn.addEventListener('click', e => { e.stopPropagation(); userOff = wantPlay; set(!wantPlay); });
+  // Bật nhạc ngay lần chạm đầu tiên ở bất cứ đâu (trình duyệt điện thoại không cho tự phát khi chưa chạm).
+  const FIRST = ['pointerup', 'touchend', 'click', 'keydown'];
+  const kick = e => {
+    if (wantPlay || userOff || (e.target && e.target.closest && e.target.closest('#music-toggle'))) return;
+    set(true);
+  };
+  FIRST.forEach(ev => document.addEventListener(ev, kick, { capture: true, passive: true }));
+  audio.addEventListener('playing', () => FIRST.forEach(ev => document.removeEventListener(ev, kick, { capture: true })), { once: true });
   btn.addEventListener('pointerdown', e => e.stopPropagation());
-  App.on('envelope:open', () => { if (ready && !wantPlay) set(true); });
+  App.on('envelope:open', () => { if (!wantPlay && !userOff) set(true); });
 })();
 /*@JS*/
 App._boot();

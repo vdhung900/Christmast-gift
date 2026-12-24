@@ -445,7 +445,7 @@ body[data-stage="letter"] #lt-root.is-card .lt-card{ pointer-events:auto; cursor
   --S:164px;            /* natural (opened) size of the gift box */
   --k:.44;              /* teaser scale  (≈72px) */
   --gf-cx:50%; --gf-cy:38%; --gf-hw:280px; --gf-hh:260px; --gf-ty:62%;
-  pointer-events:none; overflow:hidden; padding-top:var(--safe-top);
+  pointer-events:none; overflow:hidden; padding-top:var(--safe-top); padding-bottom:var(--safe-bottom);
 }
 @media (min-width:768px){ #gf-root{ --S:184px; --k:.41; } }
 .gf-root.gf-hard, .gf-root.gf-hard *, .gf-root.gf-hard *::before, .gf-root.gf-hard *::after{
@@ -770,6 +770,13 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-
 .gf-canvas{ z-index:2; }
 .gf-stage{ z-index:3; }
 .gf-replay{ z-index:4; }
+
+/* ---------- buttons sit right under the subtitle ---------- */
+.gf-actions{ display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:clamp(20px, 3.2vh, 30px); }
+.gf-actions .gf-wish, .gf-actions .gf-replay{ position:relative; left:auto; bottom:auto; transform:translateY(12px); }
+.gf-root.is-replay .gf-actions .gf-wish, .gf-root.is-replay .gf-actions .gf-replay{ transform:none; }
+.gf-root.is-replay .gf-actions .gf-replay{ transition-delay:.18s; }
+.gf-root.is-replay .gf-actions button:active{ transform:scale(.97); }
 
 /* ===== memories ===== */
 #mm-root{
@@ -1376,6 +1383,17 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-wish{ pointe
     <div class="gf-copy">
       <p class="gf-title">Điều ước của anh là em ❤️</p>
       <p class="gf-sub">Giáng sinh này và thật nhiều Giáng sinh sau nữa, anh vẫn muốn được đón cùng em.</p>
+      <div class="gf-actions">
+      <button id="gf-wish" class="gf-wish" type="button" data-interactive aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.8 6.6 12 12.6l8.2-6"/></svg>
+        <span>Gửi thư cho ông già Noel</span>
+      </button>
+
+      <button id="gf-replay" class="gf-replay" type="button" data-interactive>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8.5 6l1.4-2.2h4.2L15.5 6"/></svg>
+        <span>Xem kỷ niệm của chúng mình</span>
+      </button>
+      </div>
     </div>
   </div>
 
@@ -1440,15 +1458,6 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-wish{ pointe
     <p class="gf-ttext">Vẫn còn một món quà nhỏ dành cho em...</p>
   </div>
 
-  <button id="gf-wish" class="gf-wish" type="button" data-interactive aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.8 6.6 12 12.6l8.2-6"/></svg>
-    <span>Gửi thư cho ông già Noel</span>
-  </button>
-
-  <button id="gf-replay" class="gf-replay" type="button" data-interactive>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="13" rx="1.5"/><circle cx="12" cy="12.5" r="3.4"/><path d="M8.5 6l1.4-2.2h4.2L15.5 6"/></svg>
-    <span>Xem kỷ niệm của chúng mình</span>
-  </button>
   <div class="gf-wsheet" id="gf-wsheet" role="dialog" aria-modal="true" aria-labelledby="gf-wtitle" data-interactive hidden>
     <form class="gf-wcard" id="gf-wform" autocomplete="off">
       <p class="gf-wtitle" id="gf-wtitle">Thư gửi ông già Noel 🎅</p>
@@ -1541,7 +1550,7 @@ window.App = (() => {
 (() => {
   const btn = document.getElementById('music-toggle');
   const audio = document.getElementById('bgm');
-  let ready = false, wantPlay = false;
+  let ready = false, wantPlay = false, userOff = false;
   audio.addEventListener('canplay', () => { ready = true; btn.hidden = false; });
   audio.addEventListener('loadedmetadata', () => { ready = true; btn.hidden = false; });
   audio.addEventListener('error', () => { btn.hidden = true; });
@@ -1556,9 +1565,17 @@ window.App = (() => {
     wantPlay = on; btn.setAttribute('aria-pressed', on); btn.setAttribute('aria-label', on ? 'Tắt nhạc nền' : 'Bật nhạc nền');
     if (on){ audio.play().then(() => fadeTo(.7, 1500)).catch(() => set(false)); } else fadeTo(0, 600);
   }
-  btn.addEventListener('click', e => { e.stopPropagation(); set(!wantPlay); });
+  btn.addEventListener('click', e => { e.stopPropagation(); userOff = wantPlay; set(!wantPlay); });
+  // Bật nhạc ngay lần chạm đầu tiên ở bất cứ đâu (trình duyệt điện thoại không cho tự phát khi chưa chạm).
+  const FIRST = ['pointerup', 'touchend', 'click', 'keydown'];
+  const kick = e => {
+    if (wantPlay || userOff || (e.target && e.target.closest && e.target.closest('#music-toggle'))) return;
+    set(true);
+  };
+  FIRST.forEach(ev => document.addEventListener(ev, kick, { capture: true, passive: true }));
+  audio.addEventListener('playing', () => FIRST.forEach(ev => document.removeEventListener(ev, kick, { capture: true })), { once: true });
   btn.addEventListener('pointerdown', e => e.stopPropagation());
-  App.on('envelope:open', () => { if (ready && !wantPlay) set(true); });
+  App.on('envelope:open', () => { if (!wantPlay && !userOff) set(true); });
 })();
 /* ===== scene ===== */
 ;(() => {
@@ -2633,7 +2650,7 @@ function computeLayout(){
   const cs = getComputedStyle(GF.root);
   const safeTop = parseFloat(cs.paddingTop) || 0;   // padding-top = var(--safe-top)
   const top = safeTop + 18;
-  const bottom = ((GF.wish && GF.wish.offsetTop) || GF.replay.offsetTop || (H - 90)) - 14;
+  const bottom = H - (parseFloat(cs.paddingBottom) || 0) - 22;
   const copyH = GF.copy.offsetHeight || 160;
   const gap = clamp(H * .028, 14, 30);
   const R = HEART.ratio;
@@ -2843,8 +2860,7 @@ function openGift(){
     later(() => { GF.state = 'heart'; cls('is-heart'); startHearts({ x: GF.L.cx, y: GF.L.cy }); }, 200);
     later(() => cls('is-title'), 700);
     later(() => cls('is-sub'), 2200);
-    later(() => App.go('finale'), 3400);
-    later(() => cls('is-replay'), 4600);
+    later(() => { App.go('finale'); cls('is-replay'); }, 2900);
     return;
   }
 
@@ -2864,8 +2880,7 @@ function openGift(){
     later(() => cls('is-boxgone'), 2900);
     later(() => cls('is-title'), asm - 250);
     later(() => cls('is-sub'), asm - 250 + 1800);
-    later(() => App.go('finale'), asm - 250 + 1800 + 1500);
-    later(() => cls('is-replay'), asm - 250 + 1800 + 1500 + 1500);
+    later(() => { App.go('finale'); cls('is-replay'); }, asm - 250 + 1800 + 700);
   }, heartStart);
 }
 
@@ -2914,7 +2929,7 @@ function reset(){
    Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co), ngay trong trang,
    không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
 const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay cho địa chỉ email (thư vẫn về Gmail của anh)
-const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
+const WISH_SUBJECT = '💌 Bà chã húi vừa gửi thư cho ông già Noel';
 // Web3Forms (web3forms.com): nhập email ở trang đó để nhận Access Key, dán vào đây. Có key thì dùng Web3Forms, không thì dùng FormSubmit.
 const WEB3FORMS_KEY = 'b8ae0ed0-251d-41b8-ba9f-4909a7aa0f9c';
 const WISH_KEY = 'xmas-wish-draft';
@@ -2950,12 +2965,19 @@ async function sendWish(e){
   for (let attempt = 0; attempt < 2 && !ok; attempt++) {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
-      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+      const where = App.stage === 'memories' ? 'Trang kỷ niệm của chúng mình' : 'Trang trái tim "Điều ước của anh là em"';
       const res = WEB3FORMS_KEY
         ? await fetch('https://api.web3forms.com/submit', {
             method: 'POST', signal: ctl.signal,
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi', 'Thư': wish, 'Gửi lúc': when }),
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi 🎅',
+              '💌 Thư của em': wish,
+              '🕯️ Gửi lúc': when,
+              '🎄 Viết ở': where,
+              '🎁 Việc của anh': 'Biến điều ước này thành sự thật nhé ❤️',
+            }),
           })
         : await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
             method: 'POST', signal: ctl.signal,
