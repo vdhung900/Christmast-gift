@@ -10,6 +10,10 @@ const PHOTOS = [
   { src: 'photos/4.jpg', caption: '' },
   { src: 'photos/5.jpg', caption: '' },
   { src: 'photos/6.jpg', caption: '' },
+  { src: 'photos/7.jpg', caption: '' },
+  { src: 'photos/8.jpg', caption: '' },
+  { src: 'photos/9.jpg', caption: '' },
+  { src: 'photos/10.jpg', caption: '' },
 ];
 /* ======================== */
 
@@ -40,7 +44,13 @@ function buildPhotos() {
     img.alt = p.caption || 'Ảnh kỷ niệm ' + (i + 1);
     const done = ok => {
       settled++;
-      if (ok) { loaded++; li.classList.remove('mm-missing'); }
+      if (ok) {
+        loaded++; li.classList.remove('mm-missing');
+        // frame follows the photo's own shape (portrait / landscape / square), clamped
+        const ar = img.naturalWidth / img.naturalHeight || .8;
+        li.style.setProperty('--ar', Math.min(1.5, Math.max(.75, ar)).toFixed(3));
+        if (ar > 1.05) li.classList.add('mm-wide');
+      }
       if (settled === PHOTOS.length) finishLoading(demo);
     };
     img.addEventListener('load', () => done(true), { once: true });

@@ -86,11 +86,13 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
   box-shadow:0 20px 30px -16px rgba(0,0,0,.85), 0 4px 10px rgba(0,0,0,.35);
 }
 .mm-media{
-  position:relative; display:block; width:100%; aspect-ratio:4/5; overflow:hidden;
+  position:relative; display:block; width:100%; aspect-ratio:var(--ar, .8); overflow:hidden;
   background:linear-gradient(160deg, #2f5a47, #1e4034 55%, #4e0f1c);
 }
 @supports not (aspect-ratio:1/1){ .mm-media{ height:calc(var(--pw) * 1.25 - 20px); } }
 .mm-pic{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+/* landscape photos get a wider frame so they keep a similar visual weight */
+.mm-photo.mm-wide{ width:calc(var(--pw) * 1.3); }
 .mm-cap{
   display:block; min-height:clamp(30px, 4.6vh, 40px); padding:5px 4px 7px;
   font-family:var(--font-hand); font-size:clamp(15px, 4.3vw, 18px); line-height:1.2; color:var(--ink);
