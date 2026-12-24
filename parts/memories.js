@@ -98,11 +98,20 @@ function show() {
   last = {};
   startClock();
   scroller.scrollLeft = 0;
-  root.classList.remove('is-leaving', 'is-swiped');
+  root.classList.remove('is-leaving', 'is-swiped', 'is-nudge');
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-in')));
-  later(() => root.classList.add('is-replay'), App.reduced ? 300 : 2600);
-  const r = root.querySelector('.mm-days').getBoundingClientRect();
-  later(() => App.fx && App.fx.burst(r.left + r.width / 2, r.top + r.height / 2, { kinds: ['spark', 'star', 'heart'], count: 26, power: .8, size: .8 }), 500);
+  // photos first; tug the strip to show it slides; then the counter; then replay
+  const nudge = () => {
+    if (App.reduced || root.classList.contains('is-swiped') || root.classList.contains('mm-single')) return;
+    root.classList.remove('is-nudge'); void root.offsetWidth; root.classList.add('is-nudge');
+  };
+  later(nudge, 1700);
+  later(nudge, 7500);
+  later(() => root.classList.add('is-replay'), App.reduced ? 300 : 3400);
+  later(() => {
+    const r = root.querySelector('.mm-days').getBoundingClientRect();
+    App.fx && App.fx.burst(r.left + r.width / 2, r.top + r.height / 2, { kinds: ['spark', 'star', 'heart'], count: 26, power: .8, size: .8 });
+  }, 2500);
 }
 function replay() {
   if (root.classList.contains('is-leaving')) return;
@@ -117,7 +126,7 @@ function reset() {
   timers.forEach(clearTimeout); timers = [];
   stopClock(); closeLightbox();
   root.classList.add('mm-hard');
-  root.classList.remove('is-in', 'is-replay', 'is-leaving', 'is-swiped');
+  root.classList.remove('is-in', 'is-replay', 'is-leaving', 'is-swiped', 'is-nudge');
   void root.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mm-hard')));
 }

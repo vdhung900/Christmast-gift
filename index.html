@@ -736,7 +736,8 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-replay{ pointe
   opacity:0; transform:translate3d(0,16px,0);
   transition:opacity 1.2s var(--ease-soft), transform 1.3s var(--ease-out);
 }
-#mm-root.is-in .mm-head{ opacity:1; transform:none; }
+/* photos arrive first; the counter follows once they have settled */
+#mm-root.is-in .mm-head{ opacity:1; transform:none; transition-delay:1.9s; }
 .mm-title{
   margin:0; font-family:var(--font-hand); font-weight:700; font-size:clamp(25px, 7.4vw, 38px); line-height:1.15;
   color:var(--champagne); text-wrap:balance; text-shadow:0 0 18px rgba(230,204,148,.35), 0 2px 10px rgba(4,10,12,.8);
@@ -756,10 +757,9 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-replay{ pointe
 .mm-unit .mm-num{ font-size:clamp(24px, 7vw, 32px); line-height:1.2; text-shadow:0 2px 12px rgba(4,10,12,.8); }
 .mm-unit .mm-lab{ font-family:var(--font-body); font-style:italic; font-size:13px; color:rgba(230,204,148,.82); }
 .mm-sep{ font-family:var(--font-body); font-size:clamp(20px, 6vw, 26px); line-height:1.35; color:rgba(230,204,148,.5); }
-.mm-since{ margin:clamp(6px, 1.4vh, 14px) 0 0; font-family:var(--font-body); font-style:italic; font-size:14px; color:rgba(248,244,238,.72); }
 
 /* ---------- photo string ---------- */
-.mm-gallery{ position:relative; width:100%; opacity:0; transition:opacity 1.2s var(--ease-soft) .5s; }
+.mm-gallery{ position:relative; width:100%; opacity:0; transition:opacity .9s var(--ease-soft); }
 #mm-root.is-in .mm-gallery{ opacity:1; }
 body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointer-events:auto; }
 .mm-scroller{
@@ -788,8 +788,11 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
   position:relative; flex:none; width:min(calc(var(--ph) * var(--ar, .8) + 16px), 84vw); scroll-snap-align:start;
   opacity:0; transform:translate3d(0,-26px,0);
   transition:opacity .9s var(--ease-soft), transform 1.1s var(--ease-out);
-  transition-delay:calc(.7s + var(--i) * .13s);
+  transition-delay:calc(.15s + var(--i) * .12s);
 }
+/* a gentle tug on the string, so she sees the strip moves sideways */
+#mm-root.is-nudge .mm-track{ animation:mmNudge 1.5s var(--ease-soft); }
+@keyframes mmNudge{ 0%,100%{ transform:none; } 40%{ transform:translate3d(-64px,0,0); } 70%{ transform:translate3d(6px,0,0); } }
 #mm-root.is-in .mm-photo{ opacity:1; transform:none; }
 .mm-swing{
   display:block; transform-origin:50% -8px; transform:rotate(var(--r));
@@ -827,10 +830,17 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6cc94' stroke-opacity='.75' stroke-width='1.3'%3E%3Crect x='3.5' y='6' width='17' height='13' rx='1.5'/%3E%3Ccircle cx='12' cy='12.5' r='3.4'/%3E%3Cpath d='M8.5 6l1.4-2.2h4.2L15.5 6'/%3E%3C/svg%3E") 50% 26% / 34px no-repeat;
 }
 .mm-swipe{
-  margin:0; text-align:center; font-family:var(--font-body); font-style:italic; font-size:13px; color:rgba(248,244,238,.6);
-  transition:opacity .6s;
+  margin:0; display:flex; align-items:center; justify-content:center; gap:8px;
+  font-family:var(--font-body); font-style:italic; font-size:14px; color:var(--champagne);
+  text-shadow:0 0 12px rgba(230,204,148,.45), 0 1px 8px rgba(4,10,12,.9);
+  opacity:0; transition:opacity .6s;
 }
-#mm-root.mm-single .mm-swipe, #mm-root.is-swiped .mm-swipe{ opacity:0; }
+.mm-swipe svg{ width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+#mm-root.is-in .mm-swipe{ animation:mmBlink 1.5s ease-in-out 1.3s infinite both; }
+#mm-root.is-in .mm-swipe svg{ animation:mmArrow 1.5s ease-in-out 1.3s infinite; }
+@keyframes mmBlink{ 0%,100%{ opacity:.3; } 50%{ opacity:1; } }
+@keyframes mmArrow{ 0%,100%{ transform:translate3d(0,0,0); } 50%{ transform:translate3d(7px,0,0); } }
+#mm-root.mm-single .mm-swipe, #mm-root.is-swiped .mm-swipe{ animation:none; opacity:0; }
 
 /* ---------- lightbox ---------- */
 .mm-lightbox{
@@ -868,7 +878,10 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
   .mm-replay:hover svg{ transform:rotate(-45deg); }
 }
 
-@media (prefers-reduced-motion: reduce){ .mm-swing, .mm-track::after{ animation:none; } }
+@media (prefers-reduced-motion: reduce){
+  .mm-swing, .mm-track::after, #mm-root.is-nudge .mm-track{ animation:none; }
+  #mm-root.is-in .mm-swipe{ animation:none; opacity:1; }
+}
 
 </style>
 </head>
@@ -1272,7 +1285,7 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
       <button class="gf-heart-hit" type="button" data-interactive aria-label="Trái tim" tabindex="-1"></button>
     </div>
     <div class="gf-copy">
-      <p class="gf-title">Điều ước của anh năm nay vẫn là chúng mình. ❤️</p>
+      <p class="gf-title">Điều ước của anh là em ❤️</p>
       <p class="gf-sub">Giáng sinh này và thật nhiều Giáng sinh sau nữa, anh vẫn muốn được đón cùng em.</p>
     </div>
   </div>
@@ -1358,14 +1371,13 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
           <p class="mm-unit"><span class="mm-num" data-u="s">00</span><span class="mm-lab">giây</span></p>
         </div>
       </div>
-      <p class="mm-since">kể từ ngày 28/7/2026, và vẫn đang đếm tiếp</p>
     </header>
 
     <div class="mm-gallery">
       <div class="mm-scroller" data-interactive>
         <ul class="mm-track"></ul>
       </div>
-      <p class="mm-swipe">Vuốt sang để xem thêm ảnh</p>
+      <p class="mm-swipe" aria-hidden="true"><span>Vuốt sang để xem thêm ảnh</span><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></p>
     </div>
   </div>
 
@@ -2923,11 +2935,20 @@ function show() {
   last = {};
   startClock();
   scroller.scrollLeft = 0;
-  root.classList.remove('is-leaving', 'is-swiped');
+  root.classList.remove('is-leaving', 'is-swiped', 'is-nudge');
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-in')));
-  later(() => root.classList.add('is-replay'), App.reduced ? 300 : 2600);
-  const r = root.querySelector('.mm-days').getBoundingClientRect();
-  later(() => App.fx && App.fx.burst(r.left + r.width / 2, r.top + r.height / 2, { kinds: ['spark', 'star', 'heart'], count: 26, power: .8, size: .8 }), 500);
+  // photos first; tug the strip to show it slides; then the counter; then replay
+  const nudge = () => {
+    if (App.reduced || root.classList.contains('is-swiped') || root.classList.contains('mm-single')) return;
+    root.classList.remove('is-nudge'); void root.offsetWidth; root.classList.add('is-nudge');
+  };
+  later(nudge, 1700);
+  later(nudge, 7500);
+  later(() => root.classList.add('is-replay'), App.reduced ? 300 : 3400);
+  later(() => {
+    const r = root.querySelector('.mm-days').getBoundingClientRect();
+    App.fx && App.fx.burst(r.left + r.width / 2, r.top + r.height / 2, { kinds: ['spark', 'star', 'heart'], count: 26, power: .8, size: .8 });
+  }, 2500);
 }
 function replay() {
   if (root.classList.contains('is-leaving')) return;
@@ -2942,7 +2963,7 @@ function reset() {
   timers.forEach(clearTimeout); timers = [];
   stopClock(); closeLightbox();
   root.classList.add('mm-hard');
-  root.classList.remove('is-in', 'is-replay', 'is-leaving', 'is-swiped');
+  root.classList.remove('is-in', 'is-replay', 'is-leaving', 'is-swiped', 'is-nudge');
   void root.offsetWidth;
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('mm-hard')));
 }
