@@ -402,8 +402,9 @@ function reset(){
 }
 
 /* ---------------- wish ----------------
-   Không có máy chủ: nút "Gửi thư" mở ứng dụng Mail với thư soạn sẵn gửi tới WISH_EMAIL.
-   Nút phụ "Gửi qua Messenger, Zalo..." mở bảng Chia sẻ của điện thoại. */
+   Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co, miễn phí, không cần máy chủ).
+   Lần đầu tiên FormSubmit gửi 1 mail "Activate Form" tới WISH_EMAIL; bấm xác nhận một lần là xong.
+   Nếu gửi lỗi (mất mạng...), sẽ mở ứng dụng Mail với thư soạn sẵn để em tự bấm gửi. */
 const WISH_EMAIL = 'vodinhhung400@gmail.com';
 const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
 const WISH_KEY = 'xmas-wish-draft';
@@ -440,9 +441,29 @@ async function sendWish(e, viaShare){
     setTimeout(() => closeWish(), 1800);
   };
   if (WISH_EMAIL && !viaShare) {
-    store(null);
+    const btn = GF.wsend, label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Đang gửi thư...';
+    GF.wmsg.textContent = '';
+    let ok = false;
+    try {
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+      const res = await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          _subject: WISH_SUBJECT, _template: 'box', _captcha: 'false',
+          'Người gửi': 'Bà chã húi', 'Thư': wish,
+          'Gửi lúc': new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+        }),
+      });
+      clearTimeout(to);
+      const data = await res.json().catch(() => ({}));
+      ok = res.ok && String(data.success) === 'true';
+    } catch (err) { ok = false; }
+    btn.disabled = false; btn.textContent = label;
+    if (ok) { store(null); GF.wtext.value = ''; done('Thư đã bay đến ông già Noel rồi 💌'); return; }
     location.href = 'mailto:' + WISH_EMAIL + '?subject=' + encodeURIComponent(WISH_SUBJECT) + '&body=' + encodeURIComponent(text);
-    done('Em bấm Gửi trong ứng dụng Mail là thư bay đến ông già Noel ngay 💌');
+    GF.wmsg.textContent = 'Mạng hơi chậm, em bấm Gửi trong ứng dụng Mail giúp ông già Noel nhé 💌';
     return;
   }
   if (navigator.share) {

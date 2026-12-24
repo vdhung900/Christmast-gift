@@ -2,6 +2,7 @@
 .playwright-mcp/
 *.png
 __pycache__/
-# Nhạc nền chỉ để trên máy, không đẩy lên repo công khai
+# Chỉ đẩy music.mp3 (nhạc nền), bỏ qua các file nhạc khác
 *.mp3
 *.m4a
+!music.mp3
