@@ -193,7 +193,7 @@ body[data-stage="letter"] #lt-root.is-card .lt-card{ pointer-events:auto; cursor
 .lt-p{ margin:0 0 .7em; text-wrap:pretty; }
 @media (max-height:700px){ .lt-text{ font-size:15px; line-height:1.6; } .lt-title{ font-size:27px !important; } .lt-rule{ margin:8px auto 12px !important; } }
 .lt-w{ white-space:nowrap; }
-.lt-c{ opacity:0; color:#a8742e; transition:opacity .42s ease-out, color 1.6s ease .15s; }
+.lt-c{ opacity:0; color:#a8742e; transition:opacity .22s ease-out, color 1s ease .1s; }
 .lt-c.on{ opacity:1; color:var(--ink); }
 .lt-all .lt-c{ opacity:1; color:var(--ink); transition:opacity .5s, color .5s; }
 .lt-em{ border-radius:3px; transition:text-shadow 1.6s ease, background-color 1.6s ease; }

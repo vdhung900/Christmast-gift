@@ -414,7 +414,7 @@ body[data-stage="letter"] #lt-root.is-card .lt-card{ pointer-events:auto; cursor
 .lt-p{ margin:0 0 .7em; text-wrap:pretty; }
 @media (max-height:700px){ .lt-text{ font-size:15px; line-height:1.6; } .lt-title{ font-size:27px !important; } .lt-rule{ margin:8px auto 12px !important; } }
 .lt-w{ white-space:nowrap; }
-.lt-c{ opacity:0; color:#a8742e; transition:opacity .42s ease-out, color 1.6s ease .15s; }
+.lt-c{ opacity:0; color:#a8742e; transition:opacity .22s ease-out, color 1s ease .1s; }
 .lt-c.on{ opacity:1; color:var(--ink); }
 .lt-all .lt-c{ opacity:1; color:var(--ink); transition:opacity .5s, color .5s; }
 .lt-em{ border-radius:3px; transition:text-shadow 1.6s ease, background-color 1.6s ease; }
@@ -796,8 +796,9 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
 #mm-root.is-in .mm-photo{ opacity:1; transform:none; }
 .mm-swing{
   display:block; transform-origin:50% -8px; transform:rotate(var(--r));
-  animation:mmSway 6.5s ease-in-out infinite; animation-delay:calc(var(--i) * -1.4s);
+  animation-delay:calc(var(--s) * -1.4s);
 }
+.mm-photo.mm-vis .mm-swing{ animation:mmSway 6.5s ease-in-out infinite; animation-delay:calc(var(--s) * -1.4s); }
 @keyframes mmSway{ 0%,100%{ transform:rotate(var(--r)); } 50%{ transform:rotate(calc(var(--r) * -.45)); } }
 .mm-clip{
   position:absolute; z-index:2; top:-15px; left:50%; width:11px; height:25px; margin-left:-5.5px; border-radius:2px;
@@ -882,6 +883,26 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
   .mm-swing, .mm-track::after, #mm-root.is-nudge .mm-track{ animation:none; }
   #mm-root.is-in .mm-swipe{ animation:none; opacity:1; }
 }
+
+/* ===== extras ===== */
+/* scattered "50k" doodles: above the blurred veil, below the letter/gift/photos */
+#ex-doodles{ position:fixed; inset:0; z-index:4; pointer-events:none; overflow:hidden; }
+.ex-tag{
+  position:absolute; left:var(--x); top:var(--y);
+  font-family:var(--font-hand); font-weight:700; font-size:var(--fs); line-height:1;
+  color:var(--champagne); opacity:var(--o); white-space:nowrap;
+  text-shadow:0 0 10px rgba(230,204,148,.35), 0 2px 6px rgba(4,10,12,.7);
+  transform:translate(-50%,-50%) rotate(var(--r));
+  animation:exFloat var(--d) ease-in-out var(--dl) infinite;
+}
+@keyframes exFloat{
+  0%,100%{ transform:translate(-50%,-50%) rotate(var(--r)); }
+  50%{ transform:translate(-50%, calc(-50% - 8px)) rotate(calc(var(--r) * -.6)); }
+}
+@media (prefers-reduced-motion: reduce){ .ex-tag{ animation:none; } }
+/* keep doodles playful on the envelope, quieter once there is text to read */
+#ex-doodles{ transition:opacity 1.2s var(--ease-soft); }
+body:not([data-stage="intro"]) #ex-doodles{ opacity:.45; }
 
 </style>
 </head>
@@ -2218,7 +2239,7 @@ function build() {
   textEl.textContent = '';
   chars = []; ems = [];
   let t = 0;
-  const jitter = () => 34 + Math.random() * 22;
+  const jitter = () => 15 + Math.random() * 10;
   PARAS.forEach((para, pi) => {
     const p = document.createElement('p');
     p.className = 'lt-p';
@@ -2249,15 +2270,15 @@ function build() {
           w.appendChild(c);
           t += jitter();
           chars.push({ el: c, t });
-          if (g === ',') t += 240;
-          else if (g === '.' || g === '!' || g === '?') t += 480;
+          if (g === ',') t += 110;
+          else if (g === '.' || g === '!' || g === '?') t += 220;
         });
         host.appendChild(w);
       });
       if (isEm) ems.push({ el: host, t: t + 120 });
     });
     textEl.appendChild(p);
-    t += pi < PARAS.length - 1 ? 650 : 0;
+    t += pi < PARAS.length - 1 ? 300 : 0;
   });
 }
 
@@ -2354,7 +2375,7 @@ function handoff() {
     App.go('letter');
     cls('is-content');
     later(() => cls('is-title'), 120);
-    later(startWriting, App.reduced ? 400 : 1700);
+    later(startWriting, App.reduced ? 400 : 900);
   }, dur * .82);
 }
 
@@ -2837,40 +2858,82 @@ App.register('gift', {
 ;(() => {
 /* ===== CHỈNH Ở ĐÂY =====
    Ngày bắt đầu yêu nhau (giờ Việt Nam).
-   Ảnh: chép ảnh vào thư mục photos/ cạnh index.html, đặt tên 1.jpg, 2.jpg, ...
-   rồi ghi chú thích (có thể để trống). Ảnh nào không có file sẽ tự ẩn. */
+   Ảnh: chạy `python3 photos.py <thư-mục-ảnh>` để tự sắp theo ngày chụp và cập nhật danh sách này,
+   hoặc tự sửa tay. `ar` là tỉ lệ rộng/cao của ảnh; `caption` là chú thích (có thể để trống). */
 const LOVE_START = '2026-07-28T00:00:00+07:00';
 const PHOTOS = [
-  { src: 'photos/8.jpg', caption: '' },
-  { src: 'photos/1.jpg', caption: '' },
-  { src: 'photos/2.jpg', caption: '' },
-  { src: 'photos/3.jpg', caption: '' },
-  { src: 'photos/4.jpg', caption: '' },
-  { src: 'photos/5.jpg', caption: '' },
-  { src: 'photos/6.jpg', caption: '' },
-  { src: 'photos/7.jpg', caption: '' },
-  { src: 'photos/9.jpg', caption: '' },
-  { src: 'photos/10.jpg', caption: '' },
+  { src: 'photos/p00.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p01.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p02.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p03.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p04.jpg', ar: 1.489, caption: '' },
+  { src: 'photos/p05.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p06.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p07.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p08.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p09.jpg', ar: 0.672, caption: '' },
+  { src: 'photos/p10.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p11.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p12.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p13.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p14.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p15.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p16.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p17.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p18.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p19.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p20.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p21.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p22.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p23.jpg', ar: 1.489, caption: '' },
+  { src: 'photos/p24.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p25.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p26.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p27.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p28.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p29.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p30.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p31.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p32.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p33.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p34.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p35.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p36.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p37.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p38.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p39.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p40.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p41.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p42.jpg', ar: 1.0, caption: '' },
 ];
 /* ======================== */
 
 const START = new Date(LOVE_START).getTime();
 const TILTS = [-3.2, 2.4, -1.6, 3, -2.6, 1.8, -2.2, 2.8];
+const EAGER = 4;   // photos loaded right away; the rest load as she swipes
 let root, track, scroller, lb, lbImg, lbCap, nums = {}, last = {};
-let tickId = 0, timers = [], loaded = 0, settled = 0, built = false;
+let tickId = 0, timers = [], built = false, io = null;
 const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 const pad = n => String(n).padStart(2, '0');
+const clampAr = ar => Math.min(1.6, Math.max(.66, ar || .8)).toFixed(3);
 
 function buildPhotos() {
   if (built) return;
   built = true;
-  const demo = /[?&]mau\b/.test(location.search);
-  root.classList.toggle('mm-demo', demo);
+  root.classList.toggle('mm-demo', /[?&]mau\b/.test(location.search));
+  root.classList.toggle('mm-single', PHOTOS.length <= 1);
+  root.querySelector('.mm-gallery').hidden = PHOTOS.length === 0;
+  // only frames on screen sway, so 40+ photos stay cheap on a phone
+  io = 'IntersectionObserver' in window
+    ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mm-vis', e.isIntersecting)), { root: scroller, rootMargin: '0px 200px' })
+    : null;
   PHOTOS.forEach((p, i) => {
     const li = document.createElement('li');
-    li.className = 'mm-photo mm-missing';
-    li.style.setProperty('--i', i);
+    li.className = 'mm-photo' + (io ? '' : ' mm-vis');
+    li.style.setProperty('--i', Math.min(i, 6));
+    li.style.setProperty('--s', i);
     li.style.setProperty('--r', TILTS[i % TILTS.length] + 'deg');
+    li.style.setProperty('--ar', clampAr(p.ar));
     li.innerHTML =
       '<span class="mm-swing"><span class="mm-clip"></span><span class="mm-frame">' +
       '<span class="mm-media"><img class="mm-pic" alt="" decoding="async"></span>' +
@@ -2879,28 +2942,14 @@ function buildPhotos() {
     li.querySelector('.mm-media').dataset.hint = 'Ảnh ' + (i + 1) + '\n' + p.src;
     li.querySelector('.mm-cap').textContent = p.caption || '';
     img.alt = p.caption || 'Ảnh kỷ niệm ' + (i + 1);
-    const done = ok => {
-      settled++;
-      if (ok) {
-        loaded++; li.classList.remove('mm-missing');
-        // frame follows the photo's own shape (portrait / landscape / square), clamped
-        const ar = img.naturalWidth / img.naturalHeight || .8;
-        li.style.setProperty('--ar', Math.min(1.6, Math.max(.66, ar)).toFixed(3));
-      }
-      if (settled === PHOTOS.length) finishLoading(demo);
-    };
-    img.addEventListener('load', () => done(true), { once: true });
-    img.addEventListener('error', () => done(false), { once: true });
+    if (i >= EAGER) img.loading = 'lazy';
+    img.addEventListener('load', () => { if (!p.ar) li.style.setProperty('--ar', clampAr(img.naturalWidth / img.naturalHeight)); }, { once: true });
+    img.addEventListener('error', () => li.classList.add('mm-missing'), { once: true });
     img.src = p.src;
     li.addEventListener('click', () => { if (!li.classList.contains('mm-missing')) openLightbox(img.src, p.caption); });
     track.appendChild(li);
+    if (io) io.observe(li);
   });
-  if (!PHOTOS.length) finishLoading(demo);
-}
-function finishLoading(demo) {
-  const shown = demo ? PHOTOS.length : loaded;
-  root.classList.toggle('mm-single', shown <= 1);
-  root.querySelector('.mm-gallery').hidden = shown === 0;
 }
 
 function openLightbox(src, cap) {
@@ -2912,7 +2961,7 @@ function closeLightbox() { lb.classList.remove('open'); }
 
 /* ---------- counter ---------- */
 function render() {
-  let s = Math.max(0, Math.floor((Date.now() - START) / 1000));
+  const s = Math.max(0, Math.floor((Date.now() - START) / 1000));
   const v = { d: String(Math.floor(s / 86400)), h: pad(Math.floor(s % 86400 / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60) };
   for (const k in v) {
     if (last[k] === v[k]) continue;
@@ -2987,6 +3036,54 @@ App.register('memories', {
     document.addEventListener('visibilitychange', () => {
       if (App.stage !== 'memories') return;
       document.hidden ? stopClock() : startClock();
+    });
+  }
+});
+
+})();
+/* ===== extras ===== */
+;(() => {
+/* ===== CHỈNH Ở ĐÂY: chữ rải rác khắp trang ===== */
+const DOODLE_TEXT = '50k';
+/* =============================================== */
+
+function scatter(layer) {
+  layer.textContent = '';
+  const W = innerWidth, H = innerHeight;
+  const count = Math.round(Math.min(26, Math.max(12, (W * H) / 26000)));
+  // jittered grid so the tags spread over the whole screen without clumping
+  const cols = Math.max(3, Math.round(Math.sqrt(count * W / H)));
+  const rows = Math.ceil(count / cols);
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push([c, r]);
+  cells.sort(() => Math.random() - .5);
+  cells.slice(0, count).forEach(([c, r]) => {
+    const s = document.createElement('span');
+    s.className = 'ex-tag';
+    s.textContent = DOODLE_TEXT;
+    const x = (c + .15 + Math.random() * .7) / cols * 100;
+    const y = (r + .15 + Math.random() * .7) / rows * 100;
+    s.style.cssText =
+      `--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;` +
+      `--r:${(Math.random() * 50 - 25).toFixed(0)}deg;` +
+      `--fs:${(16 + Math.random() * 18).toFixed(0)}px;` +
+      `--o:${(.32 + Math.random() * .33).toFixed(2)};` +
+      `--d:${(5 + Math.random() * 4).toFixed(1)}s;--dl:${(-Math.random() * 8).toFixed(1)}s`;
+    layer.appendChild(s);
+  });
+}
+
+App.register('extras', {
+  init() {
+    const layer = document.createElement('div');
+    layer.id = 'ex-doodles';
+    layer.setAttribute('aria-hidden', 'true');
+    document.getElementById('stages').before(layer);
+    scatter(layer);
+    let w = innerWidth, rz = 0;
+    addEventListener('resize', () => {
+      clearTimeout(rz);
+      rz = setTimeout(() => { if (Math.abs(innerWidth - w) > 40) { w = innerWidth; scatter(layer); } }, 200);
     });
   }
 });

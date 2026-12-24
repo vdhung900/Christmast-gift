@@ -81,8 +81,9 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
 #mm-root.is-in .mm-photo{ opacity:1; transform:none; }
 .mm-swing{
   display:block; transform-origin:50% -8px; transform:rotate(var(--r));
-  animation:mmSway 6.5s ease-in-out infinite; animation-delay:calc(var(--i) * -1.4s);
+  animation-delay:calc(var(--s) * -1.4s);
 }
+.mm-photo.mm-vis .mm-swing{ animation:mmSway 6.5s ease-in-out infinite; animation-delay:calc(var(--s) * -1.4s); }
 @keyframes mmSway{ 0%,100%{ transform:rotate(var(--r)); } 50%{ transform:rotate(calc(var(--r) * -.45)); } }
 .mm-clip{
   position:absolute; z-index:2; top:-15px; left:50%; width:11px; height:25px; margin-left:-5.5px; border-radius:2px;

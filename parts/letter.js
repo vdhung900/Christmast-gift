@@ -27,7 +27,7 @@ function build() {
   textEl.textContent = '';
   chars = []; ems = [];
   let t = 0;
-  const jitter = () => 34 + Math.random() * 22;
+  const jitter = () => 15 + Math.random() * 10;
   PARAS.forEach((para, pi) => {
     const p = document.createElement('p');
     p.className = 'lt-p';
@@ -58,15 +58,15 @@ function build() {
           w.appendChild(c);
           t += jitter();
           chars.push({ el: c, t });
-          if (g === ',') t += 240;
-          else if (g === '.' || g === '!' || g === '?') t += 480;
+          if (g === ',') t += 110;
+          else if (g === '.' || g === '!' || g === '?') t += 220;
         });
         host.appendChild(w);
       });
       if (isEm) ems.push({ el: host, t: t + 120 });
     });
     textEl.appendChild(p);
-    t += pi < PARAS.length - 1 ? 650 : 0;
+    t += pi < PARAS.length - 1 ? 300 : 0;
   });
 }
 
@@ -163,7 +163,7 @@ function handoff() {
     App.go('letter');
     cls('is-content');
     later(() => cls('is-title'), 120);
-    later(startWriting, App.reduced ? 400 : 1700);
+    later(startWriting, App.reduced ? 400 : 900);
   }, dur * .82);
 }
 

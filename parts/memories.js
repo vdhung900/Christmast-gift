@@ -1,39 +1,81 @@
 /* ===== CHỈNH Ở ĐÂY =====
    Ngày bắt đầu yêu nhau (giờ Việt Nam).
-   Ảnh: chép ảnh vào thư mục photos/ cạnh index.html, đặt tên 1.jpg, 2.jpg, ...
-   rồi ghi chú thích (có thể để trống). Ảnh nào không có file sẽ tự ẩn. */
+   Ảnh: chạy `python3 photos.py <thư-mục-ảnh>` để tự sắp theo ngày chụp và cập nhật danh sách này,
+   hoặc tự sửa tay. `ar` là tỉ lệ rộng/cao của ảnh; `caption` là chú thích (có thể để trống). */
 const LOVE_START = '2026-07-28T00:00:00+07:00';
 const PHOTOS = [
-  { src: 'photos/8.jpg', caption: '' },
-  { src: 'photos/1.jpg', caption: '' },
-  { src: 'photos/2.jpg', caption: '' },
-  { src: 'photos/3.jpg', caption: '' },
-  { src: 'photos/4.jpg', caption: '' },
-  { src: 'photos/5.jpg', caption: '' },
-  { src: 'photos/6.jpg', caption: '' },
-  { src: 'photos/7.jpg', caption: '' },
-  { src: 'photos/9.jpg', caption: '' },
-  { src: 'photos/10.jpg', caption: '' },
+  { src: 'photos/p00.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p01.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p02.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p03.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p04.jpg', ar: 1.489, caption: '' },
+  { src: 'photos/p05.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p06.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p07.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p08.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p09.jpg', ar: 0.672, caption: '' },
+  { src: 'photos/p10.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p11.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p12.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p13.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p14.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p15.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p16.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p17.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p18.jpg', ar: 1.333, caption: '' },
+  { src: 'photos/p19.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p20.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p21.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p22.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p23.jpg', ar: 1.489, caption: '' },
+  { src: 'photos/p24.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p25.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p26.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p27.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p28.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p29.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p30.jpg', ar: 0.75, caption: '' },
+  { src: 'photos/p31.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p32.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p33.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p34.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p35.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p36.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p37.jpg', ar: 1.5, caption: '' },
+  { src: 'photos/p38.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p39.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p40.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p41.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p42.jpg', ar: 1.0, caption: '' },
 ];
 /* ======================== */
 
 const START = new Date(LOVE_START).getTime();
 const TILTS = [-3.2, 2.4, -1.6, 3, -2.6, 1.8, -2.2, 2.8];
+const EAGER = 4;   // photos loaded right away; the rest load as she swipes
 let root, track, scroller, lb, lbImg, lbCap, nums = {}, last = {};
-let tickId = 0, timers = [], loaded = 0, settled = 0, built = false;
+let tickId = 0, timers = [], built = false, io = null;
 const later = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
 const pad = n => String(n).padStart(2, '0');
+const clampAr = ar => Math.min(1.6, Math.max(.66, ar || .8)).toFixed(3);
 
 function buildPhotos() {
   if (built) return;
   built = true;
-  const demo = /[?&]mau\b/.test(location.search);
-  root.classList.toggle('mm-demo', demo);
+  root.classList.toggle('mm-demo', /[?&]mau\b/.test(location.search));
+  root.classList.toggle('mm-single', PHOTOS.length <= 1);
+  root.querySelector('.mm-gallery').hidden = PHOTOS.length === 0;
+  // only frames on screen sway, so 40+ photos stay cheap on a phone
+  io = 'IntersectionObserver' in window
+    ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mm-vis', e.isIntersecting)), { root: scroller, rootMargin: '0px 200px' })
+    : null;
   PHOTOS.forEach((p, i) => {
     const li = document.createElement('li');
-    li.className = 'mm-photo mm-missing';
-    li.style.setProperty('--i', i);
+    li.className = 'mm-photo' + (io ? '' : ' mm-vis');
+    li.style.setProperty('--i', Math.min(i, 6));
+    li.style.setProperty('--s', i);
     li.style.setProperty('--r', TILTS[i % TILTS.length] + 'deg');
+    li.style.setProperty('--ar', clampAr(p.ar));
     li.innerHTML =
       '<span class="mm-swing"><span class="mm-clip"></span><span class="mm-frame">' +
       '<span class="mm-media"><img class="mm-pic" alt="" decoding="async"></span>' +
@@ -42,28 +84,14 @@ function buildPhotos() {
     li.querySelector('.mm-media').dataset.hint = 'Ảnh ' + (i + 1) + '\n' + p.src;
     li.querySelector('.mm-cap').textContent = p.caption || '';
     img.alt = p.caption || 'Ảnh kỷ niệm ' + (i + 1);
-    const done = ok => {
-      settled++;
-      if (ok) {
-        loaded++; li.classList.remove('mm-missing');
-        // frame follows the photo's own shape (portrait / landscape / square), clamped
-        const ar = img.naturalWidth / img.naturalHeight || .8;
-        li.style.setProperty('--ar', Math.min(1.6, Math.max(.66, ar)).toFixed(3));
-      }
-      if (settled === PHOTOS.length) finishLoading(demo);
-    };
-    img.addEventListener('load', () => done(true), { once: true });
-    img.addEventListener('error', () => done(false), { once: true });
+    if (i >= EAGER) img.loading = 'lazy';
+    img.addEventListener('load', () => { if (!p.ar) li.style.setProperty('--ar', clampAr(img.naturalWidth / img.naturalHeight)); }, { once: true });
+    img.addEventListener('error', () => li.classList.add('mm-missing'), { once: true });
     img.src = p.src;
     li.addEventListener('click', () => { if (!li.classList.contains('mm-missing')) openLightbox(img.src, p.caption); });
     track.appendChild(li);
+    if (io) io.observe(li);
   });
-  if (!PHOTOS.length) finishLoading(demo);
-}
-function finishLoading(demo) {
-  const shown = demo ? PHOTOS.length : loaded;
-  root.classList.toggle('mm-single', shown <= 1);
-  root.querySelector('.mm-gallery').hidden = shown === 0;
 }
 
 function openLightbox(src, cap) {
@@ -75,7 +103,7 @@ function closeLightbox() { lb.classList.remove('open'); }
 
 /* ---------- counter ---------- */
 function render() {
-  let s = Math.max(0, Math.floor((Date.now() - START) / 1000));
+  const s = Math.max(0, Math.floor((Date.now() - START) / 1000));
   const v = { d: String(Math.floor(s / 86400)), h: pad(Math.floor(s % 86400 / 3600)), m: pad(Math.floor(s % 3600 / 60)), s: pad(s % 60) };
   for (const k in v) {
     if (last[k] === v[k]) continue;
