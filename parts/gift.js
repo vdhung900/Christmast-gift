@@ -408,8 +408,9 @@ const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay 
 const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
 const WISH_KEY = 'xmas-wish-draft';
 function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
-function openWish(){
-  if (App.stage !== 'finale') return;
+function openWish(e){
+  if (App.stage !== 'finale' && App.stage !== 'memories') return;
+  GF.opener = (e && e.currentTarget) || GF.wish;
   const s = GF.wsheet;
   if (!GF.wtext.value) { try { GF.wtext.value = localStorage.getItem(WISH_KEY) || ''; } catch (e) {} }
   GF.wmsg.textContent = '';
@@ -424,7 +425,7 @@ function closeWish(now){
   GF.wtext.blur();
   if (now === true) s.hidden = true;
   else setTimeout(() => { if (!s.classList.contains('is-open')) s.hidden = true; }, 450);
-  if (now !== true) GF.wish.focus({ preventScroll: true });
+  if (now !== true) (GF.opener || GF.wish).focus({ preventScroll: true });
 }
 async function sendWish(e){
   e && e.preventDefault && e.preventDefault();
@@ -456,8 +457,10 @@ async function sendWish(e){
   if (!ok) { GF.wmsg.textContent = 'Thư chưa gửi được, em kiểm tra mạng rồi bấm gửi lại nhé. Thư vẫn được giữ nguyên.'; return; }
   store(null); GF.wtext.value = '';
   GF.wmsg.textContent = 'Thư đã bay đến ông già Noel rồi 💌';
-  GF.wish.classList.add('is-sent');
-  GF.wish.querySelector('span').textContent = 'Đã gửi thư cho ông già Noel';
+  ['gf-wish', 'mm-wish'].forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.classList.add('is-sent'); b.querySelector('span').textContent = 'Đã gửi thư cho ông già Noel';
+  });
   const r = btn.getBoundingClientRect();
   App.fx && App.fx.burst(r.left + r.width / 2, r.top, { kinds: ['heart', 'star', 'spark'], count: 34, power: 1, spread: Math.PI * 2 });
   setTimeout(() => closeWish(), 2200);
@@ -489,6 +492,9 @@ App.register('gift', {
     GF.wmsg = document.getElementById('gf-wmsg');
     GF.wsend = document.getElementById('gf-wsend');
     GF.wish.addEventListener('click', openWish);
+    const mmWish = document.getElementById('mm-wish');
+    if (mmWish) mmWish.addEventListener('click', openWish);
+    App.on('stage', st => { if (st !== 'finale' && st !== 'memories') closeWish(true); });
     document.getElementById('gf-wform').addEventListener('submit', sendWish);
     document.getElementById('gf-wclose').addEventListener('click', () => closeWish());
     GF.wsheet.addEventListener('click', e => { if (e.target === GF.wsheet) closeWish(); });

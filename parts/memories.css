@@ -1,7 +1,7 @@
 #mm-root{
   position:absolute; inset:0; pointer-events:none; visibility:hidden;
   /* photo height: every frame shares it so the string hangs evenly; shrinks on short screens */
-  --ph:max(140px, min(calc(var(--vh) - 535px - var(--safe-top) - var(--safe-bottom)), calc(var(--vh) * .36), 330px));
+  --ph:max(140px, min(calc(var(--vh) - 615px - var(--safe-top) - var(--safe-bottom)), calc(var(--vh) * .36), 330px));
   --pw:calc(var(--ph) * .8);
 }
 #mm-root.is-in{ visibility:visible; }
@@ -13,7 +13,7 @@
   padding:calc(var(--safe-top) + 58px) 0 calc(var(--safe-bottom) + 88px);
   transition:opacity .7s var(--ease-soft);
 }
-#mm-root.is-leaving .mm-wrap, #mm-root.is-leaving .mm-replay{ opacity:0; }
+#mm-root.is-leaving .mm-wrap, #mm-root.is-leaving .mm-replay, #mm-root.is-leaving .mm-wish{ opacity:0; }
 
 /* ---------- counter ---------- */
 .mm-head{
@@ -164,6 +164,23 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
   .mm-replay:hover svg{ transform:rotate(-45deg); }
 }
 
+/* ---------- letter to Santa (same look as on the heart page, smaller) ---------- */
+.mm-wish{
+  position:absolute; left:50%; bottom:calc(22px + 46px + 10px + var(--safe-bottom));
+  display:inline-flex; align-items:center; gap:9px; height:44px; padding:0 22px 0 18px;
+  border-radius:999px; border:0; background:linear-gradient(180deg, #f1dcaa, #d9b46c);
+  box-shadow:0 12px 28px -12px rgba(230,204,148,.65), inset 0 1px 0 rgba(255,250,235,.7);
+  color:#4a1220; font-family:var(--font-body); font-weight:600; font-size:15px; letter-spacing:.02em; white-space:nowrap;
+  opacity:0; visibility:hidden; transform:translate(-50%, 12px);
+  transition:opacity 1s var(--ease-soft), transform 1.1s var(--ease-out), visibility 0s linear 1s;
+}
+.mm-wish svg{ width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#mm-root.is-replay .mm-wish{ opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
+body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-wish{ pointer-events:auto; }
+#mm-root.is-replay .mm-wish:active{ transform:translate(-50%, 0) scale(.97); }
+.mm-wish:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+.mm-wish.is-sent::after{ content:"✓"; margin-left:2px; }
+
 @media (prefers-reduced-motion: reduce){
   .mm-swing, .mm-track::after, #mm-root.is-nudge .mm-track{ animation:none; }
   #mm-root.is-in .mm-swipe{ animation:none; opacity:1; }
@@ -174,4 +191,9 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
   margin:clamp(4px, 1vh, 10px) 0 0; text-align:center; font-family:var(--font-hand); font-weight:700;
   font-size:clamp(22px, 6vw, 28px); line-height:1.1; color:var(--champagne);
   transform:rotate(-4deg); text-shadow:0 0 14px rgba(230,204,148,.4), 0 2px 8px rgba(4,10,12,.7);
+}
+/* short phones (SE / mini): keep the 50k line clear of the buttons */
+@media (max-height:720px){
+  #mm-root{ --ph:126px; }
+  .mm-note{ margin-top:0; font-size:20px; }
 }
