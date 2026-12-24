@@ -402,9 +402,8 @@ function reset(){
 }
 
 /* ---------------- wish ----------------
-   Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co, miễn phí, không cần máy chủ).
-   Lần đầu tiên FormSubmit gửi 1 mail "Activate Form" tới WISH_EMAIL; bấm xác nhận một lần là xong.
-   Nếu gửi lỗi (mất mạng...), sẽ mở ứng dụng Mail với thư soạn sẵn để em tự bấm gửi. */
+   Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co), ngay trong trang,
+   không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
 const WISH_EMAIL = 'vodinhhung400@gmail.com';
 const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
 const WISH_KEY = 'xmas-wish-draft';
@@ -427,26 +426,18 @@ function closeWish(now){
   else setTimeout(() => { if (!s.classList.contains('is-open')) s.hidden = true; }, 450);
   if (now !== true) GF.wish.focus({ preventScroll: true });
 }
-async function sendWish(e, viaShare){
+async function sendWish(e){
   e && e.preventDefault && e.preventDefault();
+  if (GF.sending) return;
   const wish = GF.wtext.value.trim();
   if (!wish) { GF.wmsg.textContent = 'Em viết thư trước đã nhé.'; GF.wtext.focus(); return; }
-  const text = 'Ông già Noel ơi 🎅\n\n' + wish;
-  const done = msg => {
-    GF.wmsg.textContent = msg;
-    GF.wish.classList.add('is-sent');
-    GF.wish.querySelector('span').textContent = 'Đã gửi thư cho ông già Noel';
-    const r = GF.wsend.getBoundingClientRect();
-    App.fx && App.fx.burst(r.left + r.width / 2, r.top, { kinds: ['heart', 'star', 'spark'], count: 34, power: 1, spread: Math.PI * 2 });
-    setTimeout(() => closeWish(), 1800);
-  };
-  if (WISH_EMAIL && !viaShare) {
-    const btn = GF.wsend, label = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Đang gửi thư...';
-    GF.wmsg.textContent = '';
-    let ok = false;
+  const btn = GF.wsend, label = btn.textContent;
+  GF.sending = true; btn.disabled = true; btn.textContent = 'Đang gửi thư...';
+  GF.wmsg.textContent = 'Ông già Noel đang nhận thư, em chờ xíu nhé...';
+  let ok = false;
+  for (let attempt = 0; attempt < 2 && !ok; attempt++) {
     try {
-      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 15000);
+      const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
       const res = await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -460,19 +451,16 @@ async function sendWish(e, viaShare){
       const data = await res.json().catch(() => ({}));
       ok = res.ok && String(data.success) === 'true';
     } catch (err) { ok = false; }
-    btn.disabled = false; btn.textContent = label;
-    if (ok) { store(null); GF.wtext.value = ''; done('Thư đã bay đến ông già Noel rồi 💌'); return; }
-    location.href = 'mailto:' + WISH_EMAIL + '?subject=' + encodeURIComponent(WISH_SUBJECT) + '&body=' + encodeURIComponent(text);
-    GF.wmsg.textContent = 'Mạng hơi chậm, em bấm Gửi trong ứng dụng Mail giúp ông già Noel nhé 💌';
-    return;
   }
-  if (navigator.share) {
-    try { await navigator.share({ title: WISH_SUBJECT, text }); store(null); done('Thư đã bay đến ông già Noel rồi 💌'); }
-    catch (err) { if (err && err.name !== 'AbortError') GF.wmsg.textContent = 'Chưa gửi được, em thử lại nhé.'; }
-    return;
-  }
-  try { await navigator.clipboard.writeText(text); done('Đã chép thư, em dán vào tin nhắn gửi đi nhé 💌'); }
-  catch (err) { GF.wmsg.textContent = 'Em chụp màn hình lá thư gửi đi nhé 💌'; }
+  GF.sending = false; btn.disabled = false; btn.textContent = label;
+  if (!ok) { GF.wmsg.textContent = 'Thư chưa gửi được, em kiểm tra mạng rồi bấm gửi lại nhé. Thư vẫn được giữ nguyên.'; return; }
+  store(null); GF.wtext.value = '';
+  GF.wmsg.textContent = 'Thư đã bay đến ông già Noel rồi 💌';
+  GF.wish.classList.add('is-sent');
+  GF.wish.querySelector('span').textContent = 'Đã gửi thư cho ông già Noel';
+  const r = btn.getBoundingClientRect();
+  App.fx && App.fx.burst(r.left + r.width / 2, r.top, { kinds: ['heart', 'star', 'spark'], count: 34, power: 1, spread: Math.PI * 2 });
+  setTimeout(() => closeWish(), 2200);
 }
 
 function onResize(){
@@ -503,8 +491,6 @@ App.register('gift', {
     GF.wish.addEventListener('click', openWish);
     document.getElementById('gf-wform').addEventListener('submit', sendWish);
     document.getElementById('gf-wclose').addEventListener('click', () => closeWish());
-    const alt = document.getElementById('gf-walt');
-    if (WISH_EMAIL && navigator.share) { alt.hidden = false; alt.addEventListener('click', e => sendWish(e, true)); }
     GF.wsheet.addEventListener('click', e => { if (e.target === GF.wsheet) closeWish(); });
     GF.wsheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeWish(); });
     GF.wtext.addEventListener('input', () => { GF.wmsg.textContent = ''; store(GF.wtext.value); });

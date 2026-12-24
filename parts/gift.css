@@ -241,8 +241,6 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-
 .gf-wtext:focus{ border-color:var(--wine); box-shadow:0 0 0 3px rgba(122,28,44,.14); }
 .gf-wtext::placeholder{ color:rgba(58,36,30,.4); font-style:italic; }
 .gf-wmsg{ min-height:1.4em; margin:8px 0 6px; font-family:var(--font-body); font-size:14px; line-height:1.4; color:var(--wine); }
-.gf-walt{ display:block; margin:-2px auto 10px; padding:4px 8px; border:0; background:none; color:rgba(58,36,30,.7); font-family:var(--font-body); font-size:13.5px; text-decoration:underline; text-underline-offset:3px; }
-.gf-walt[hidden]{ display:none; }
 .gf-wbtns{ display:flex; gap:10px; }
 .gf-wbtns button{ flex:1; height:46px; border-radius:999px; font-family:var(--font-body); font-size:15px; }
 .gf-wclose{ border:1px solid rgba(168,123,53,.5); background:transparent; color:rgba(58,36,30,.8); }
