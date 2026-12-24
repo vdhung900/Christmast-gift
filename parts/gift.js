@@ -399,24 +399,47 @@ function reset(){
   }));
 }
 
-/* ---------------- wish ----------------
-   Nút "Gửi thư" gửi thẳng thư về WISH_EMAIL qua FormSubmit (formsubmit.co), ngay trong trang,
-   không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
-const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay cho địa chỉ email (thư vẫn về Gmail của anh)
-const WISH_SUBJECT = '💌 Bà chã húi vừa gửi thư cho ông già Noel';
-// Web3Forms (web3forms.com): nhập email ở trang đó để nhận Access Key, dán vào đây. Có key thì dùng Web3Forms, không thì dùng FormSubmit.
+/* ---------------- wish ---------------- */
+// Web3Forms (web3forms.com): Access Key gắn với Gmail của anh. Thư em gửi sẽ về hộp thư đó.
 const WEB3FORMS_KEY = 'b8ae0ed0-251d-41b8-ba9f-4909a7aa0f9c';
 const WISH_KEY = 'xmas-wish-draft';
 function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
+function quizScore(){
+  const all = [...GF.checks], done = all.filter(c => c.checked);
+  return { n: done.length, total: all.length, all };
+}
+function showStep(step){
+  const quiz = step === 'quiz';
+  GF.stepQuiz.hidden = !quiz; GF.stepWish.hidden = quiz;
+  GF.wsheet.setAttribute('aria-labelledby', quiz ? 'gf-qtitle' : 'gf-wtitle');
+  GF.wsheet.scrollTop = 0;
+  if (!quiz) {
+    const { n, total } = quizScore();
+    GF.wstars.innerHTML = '<b>' + '★'.repeat(n) + '</b>' + '☆'.repeat(total - n);
+    GF.wscore.textContent =
+      n === total ? `Bé ngoan tuyệt đối ${n}/${total} điều! Ông già Noel thưởng bé 1 điều ước, bé viết vào đây nhé.`
+      : n * 2 >= total ? `Bé ngoan được ${n}/${total} điều, giỏi lắm! Ông già Noel thưởng bé 1 điều ước, bé viết vào đây nhé.`
+      : `Bé mới ngoan ${n}/${total} điều thôi, nhưng bé có cố gắng nên vẫn được 1 điều ước nè.`;
+    GF.wmsg.textContent = '';
+  }
+}
+function toWish(){
+  if (!quizScore().n) { GF.qmsg.textContent = 'Bé tích ít nhất 1 ô đi nào, ông già Noel biết bé ngoan mà 😚'; return; }
+  GF.qmsg.textContent = '';
+  GF.quizDone = true;
+  showStep('wish');
+  setTimeout(() => GF.wtext.focus({ preventScroll: true }), 250);
+}
 function openWish(e){
   if (App.stage !== 'finale' && App.stage !== 'memories') return;
   GF.opener = (e && e.currentTarget) || GF.wish;
   const s = GF.wsheet;
   if (!GF.wtext.value) { try { GF.wtext.value = localStorage.getItem(WISH_KEY) || ''; } catch (e) {} }
-  GF.wmsg.textContent = '';
+  GF.qmsg.textContent = '';
+  showStep(GF.quizDone ? 'wish' : 'quiz');
   s.hidden = false;
   requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-open')));
-  setTimeout(() => GF.wtext.focus({ preventScroll: true }), 350);
+  if (GF.quizDone) setTimeout(() => GF.wtext.focus({ preventScroll: true }), 350);
 }
 function closeWish(now){
   const s = GF.wsheet;
@@ -427,44 +450,58 @@ function closeWish(now){
   else setTimeout(() => { if (!s.classList.contains('is-open')) s.hidden = true; }, 450);
   if (now !== true) (GF.opener || GF.wish).focus({ preventScroll: true });
 }
+/* Nội dung mail: viết như một lá thư, không phải bảng form */
+function buildLetter(wish){
+  const { n, total, all } = quizScore();
+  const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const lines = all.map(c => (c.checked ? '✅ ' : '⬜ ') + c.closest('label').textContent.trim());
+  return {
+    subject: `💌 Thư Giáng sinh của bé: ngoan ${n}/${total} điều và 1 điều ước`,
+    text: [
+      'Ông già Noel ơi 🎅',
+      '',
+      'Năm nay bé đã tự chấm điểm mình nè:',
+      ...lines,
+      '',
+      `Bé ngoan được ${n}/${total} điều, nên bé xin ông 1 điều ước:`,
+      '',
+      '🌟 ' + wish,
+      '',
+      'Ông nhớ nhờ anh ấy biến nó thành sự thật nhé ❤️',
+      '',
+      'Thương ông,',
+      'Bà chã húi',
+      '',
+      '— Gửi lúc ' + when,
+    ].join('\n'),
+  };
+}
 async function sendWish(e){
   e && e.preventDefault && e.preventDefault();
   if (GF.sending) return;
+  if (!GF.quizDone) { toWish(); return; }
   const wish = GF.wtext.value.trim();
-  if (!wish) { GF.wmsg.textContent = 'Em viết thư trước đã nhé.'; GF.wtext.focus(); return; }
+  if (!wish) { GF.wmsg.textContent = 'Bé viết điều ước trước đã nhé.'; GF.wtext.focus(); return; }
   const btn = GF.wsend, label = btn.textContent;
-  GF.sending = true; btn.disabled = true; btn.textContent = 'Đang gửi thư...';
-  GF.wmsg.textContent = 'Ông già Noel đang nhận thư, em chờ xíu nhé...';
+  GF.sending = true; btn.disabled = true; GF.wback.disabled = true; btn.textContent = 'Đang gửi thư...';
+  GF.wmsg.textContent = 'Ông già Noel đang nhận thư, bé chờ xíu nhé...';
+  const letter = buildLetter(wish);
   let ok = false;
   for (let attempt = 0; attempt < 2 && !ok; attempt++) {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
-      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
-      const where = App.stage === 'memories' ? 'Trang kỷ niệm của chúng mình' : 'Trang trái tim "Điều ước của anh là em"';
-      const res = WEB3FORMS_KEY
-        ? await fetch('https://api.web3forms.com/submit', {
-            method: 'POST', signal: ctl.signal,
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({
-              access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi 🎅',
-              '💌 Thư của em': wish,
-              '🕯️ Gửi lúc': when,
-              '🎄 Viết ở': where,
-              '🎁 Việc của anh': 'Biến điều ước này thành sự thật nhé ❤️',
-            }),
-          })
-        : await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
-            method: 'POST', signal: ctl.signal,
-            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-            body: JSON.stringify({ _subject: WISH_SUBJECT, _template: 'box', _captcha: 'false', 'Người gửi': 'Bà chã húi', 'Thư': wish, 'Gửi lúc': when }),
-          });
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST', signal: ctl.signal,
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: letter.subject, from_name: 'Bà chã húi 🎅', 'Thư của bé': letter.text }),
+      });
       clearTimeout(to);
       const data = await res.json().catch(() => ({}));
       ok = res.ok && String(data.success) === 'true';
     } catch (err) { ok = false; }
   }
-  GF.sending = false; btn.disabled = false; btn.textContent = label;
-  if (!ok) { GF.wmsg.textContent = 'Thư chưa gửi được, em kiểm tra mạng rồi bấm gửi lại nhé. Thư vẫn được giữ nguyên.'; return; }
+  GF.sending = false; btn.disabled = false; GF.wback.disabled = false; btn.textContent = label;
+  if (!ok) { GF.wmsg.textContent = 'Thư chưa gửi được, bé kiểm tra mạng rồi bấm gửi lại nhé. Thư vẫn được giữ nguyên.'; return; }
   store(null); GF.wtext.value = '';
   GF.wmsg.textContent = 'Thư đã bay đến ông già Noel rồi 💌';
   ['gf-wish', 'mm-wish'].forEach(id => {
@@ -507,6 +544,17 @@ App.register('gift', {
     App.on('stage', st => { if (st !== 'finale' && st !== 'memories') closeWish(true); });
     document.getElementById('gf-wform').addEventListener('submit', sendWish);
     document.getElementById('gf-wclose').addEventListener('click', () => closeWish());
+    document.getElementById('gf-wx').addEventListener('click', () => closeWish());
+    GF.stepQuiz = document.getElementById('gf-step-quiz');
+    GF.stepWish = document.getElementById('gf-step-wish');
+    GF.checks = GF.stepQuiz.querySelectorAll('input[type=checkbox]');
+    GF.qmsg = document.getElementById('gf-qmsg');
+    GF.wstars = document.getElementById('gf-wstars');
+    GF.wscore = document.getElementById('gf-wscore');
+    GF.wback = document.getElementById('gf-wback');
+    document.getElementById('gf-wnext').addEventListener('click', toWish);
+    GF.wback.addEventListener('click', () => showStep('quiz'));
+    GF.checks.forEach(c => c.addEventListener('change', () => { GF.qmsg.textContent = ''; }));
     GF.wsheet.addEventListener('click', e => { if (e.target === GF.wsheet) closeWish(); });
     GF.wsheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeWish(); });
     GF.wtext.addEventListener('input', () => { GF.wmsg.textContent = ''; store(GF.wtext.value); });

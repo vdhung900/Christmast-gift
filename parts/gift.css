@@ -214,8 +214,8 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-
 
 .gf-wsheet{
   position:fixed; inset:0; z-index:25; pointer-events:auto;
-  display:flex; justify-content:center; align-items:flex-start;
-  padding:calc(var(--safe-top) + min(10vh, 90px)) 16px 16px;
+  display:flex; justify-content:center; align-items:flex-start; overflow-y:auto; overscroll-behavior:contain;
+  padding:calc(var(--safe-top) + min(8vh, 72px)) 16px calc(16px + var(--safe-bottom));
   background:rgba(6,12,15,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
   opacity:0; transition:opacity .45s var(--ease-soft);
 }
@@ -335,3 +335,38 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-
 .gf-root.is-replay .gf-actions .gf-wish, .gf-root.is-replay .gf-actions .gf-replay{ transform:none; }
 .gf-root.is-replay .gf-actions .gf-replay{ transition-delay:.18s; }
 .gf-root.is-replay .gf-actions button:active{ transform:scale(.97); }
+
+/* ---------- letter sheet: self-check step + reward step ---------- */
+.gf-wcard{ position:relative; }
+.gf-wx{
+  position:absolute; top:8px; right:8px; width:36px; height:36px; border:0; border-radius:50%;
+  background:transparent; color:rgba(58,36,30,.55); font-size:26px; line-height:1; font-family:var(--font-body);
+}
+.gf-wx:active{ background:rgba(168,123,53,.15); }
+.gf-wx:focus-visible{ outline:2px solid var(--gold); outline-offset:1px; }
+.gf-step[hidden]{ display:none; }
+.gf-step{ animation:gfStepIn .45s var(--ease-out); }
+@keyframes gfStepIn{ from{ opacity:0; transform:translateX(14px); } to{ opacity:1; transform:none; } }
+.gf-quiz{ list-style:none; margin:0; padding:0; display:grid; gap:8px; text-align:left; }
+.gf-q label{
+  display:flex; align-items:center; gap:12px; min-height:46px; padding:9px 12px; border-radius:12px;
+  background:rgba(255,252,244,.72); border:1px solid rgba(168,123,53,.3);
+  font-family:var(--font-body); font-size:15px; line-height:1.35; color:var(--ink); cursor:pointer;
+  transition:background-color .2s, border-color .2s;
+}
+.gf-q label:has(input:checked){ background:#fff4e2; border-color:rgba(122,28,44,.45); }
+.gf-q input{
+  -webkit-appearance:none; appearance:none; flex:none; width:24px; height:24px; margin:0;
+  border-radius:7px; border:1.5px solid rgba(122,28,44,.5); background:#fffaf0;
+  display:grid; place-content:center; cursor:pointer; transition:background-color .2s, border-color .2s;
+}
+.gf-q input::after{
+  content:""; width:11px; height:6px; border-left:2.5px solid #fbeedb; border-bottom:2.5px solid #fbeedb;
+  transform:translateY(-1px) rotate(-45deg) scale(0); transition:transform .2s var(--ease-out);
+}
+.gf-q input:checked{ background:var(--wine); border-color:var(--wine); }
+.gf-q input:checked::after{ transform:translateY(-1px) rotate(-45deg) scale(1); }
+.gf-q input:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+.gf-wstars{ margin:0 0 4px; font-size:22px; letter-spacing:4px; line-height:1; color:rgba(168,123,53,.35); }
+.gf-wstars b{ font-weight:400; color:#d4a24a; text-shadow:0 0 8px rgba(230,180,80,.55); }
+@media (prefers-reduced-motion: reduce){ .gf-step{ animation:none; } }

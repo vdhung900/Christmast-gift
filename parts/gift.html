@@ -123,15 +123,36 @@
     <p class="gf-ttext">Vẫn còn một món quà nhỏ dành cho em...</p>
   </div>
 
-  <div class="gf-wsheet" id="gf-wsheet" role="dialog" aria-modal="true" aria-labelledby="gf-wtitle" data-interactive hidden>
-    <form class="gf-wcard" id="gf-wform" autocomplete="off">
-      <p class="gf-wtitle" id="gf-wtitle">Thư gửi ông già Noel 🎅</p>
-      <p class="gf-wnote">Giáng sinh này em ước gì, viết hết vào đây nhé.</p>
-      <textarea id="gf-wtext" class="gf-wtext" rows="5" maxlength="600" placeholder="Ông già Noel ơi, em ước..." aria-label="Thư gửi ông già Noel"></textarea>
-      <p class="gf-wmsg" id="gf-wmsg" role="status" aria-live="polite"></p>
-      <div class="gf-wbtns">
-        <button type="button" class="gf-wclose" id="gf-wclose">Để sau</button>
-        <button type="submit" class="gf-wsend" id="gf-wsend">Gửi thư 💌</button>
+  <div class="gf-wsheet" id="gf-wsheet" role="dialog" aria-modal="true" aria-labelledby="gf-qtitle" data-interactive hidden>
+    <form class="gf-wcard" id="gf-wform" autocomplete="off" novalidate>
+      <button type="button" class="gf-wx" id="gf-wx" aria-label="Đóng">×</button>
+      <div class="gf-step" id="gf-step-quiz">
+        <p class="gf-wtitle" id="gf-qtitle">Ông già Noel hỏi bé nè 🎅</p>
+        <p class="gf-wnote">Năm nay bé có ngoan không? Bé tự tích vào những điều bé đã làm được nhé.</p>
+        <ul class="gf-quiz">
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Năm nay bé ngoan, ít khi hư</span></label></li>
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Bé nghe lời anh (ít nhất là thỉnh thoảng)</span></label></li>
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Bé ăn uống đầy đủ, không bỏ bữa</span></label></li>
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Bé đi ngủ sớm, không thức khuya lướt điện thoại</span></label></li>
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Bé không giận dỗi vô cớ</span></label></li>
+          <li class="gf-q"><label><input type="checkbox" name="q"><span>Bé thương anh nhiều hơn hôm qua</span></label></li>
+        </ul>
+        <p class="gf-wmsg" id="gf-qmsg" role="status" aria-live="polite"></p>
+        <div class="gf-wbtns">
+          <button type="button" class="gf-wclose" id="gf-wclose">Để sau</button>
+          <button type="button" class="gf-wsend" id="gf-wnext">Nhận phần thưởng 🎁</button>
+        </div>
+      </div>
+      <div class="gf-step" id="gf-step-wish" hidden>
+        <p class="gf-wstars" id="gf-wstars" aria-hidden="true"></p>
+        <p class="gf-wtitle" id="gf-wtitle">Bé được 1 điều ước 🌟</p>
+        <p class="gf-wnote" id="gf-wscore"></p>
+        <textarea id="gf-wtext" class="gf-wtext" rows="4" maxlength="600" placeholder="Ông già Noel ơi, em ước..." aria-label="Điều ước của bé"></textarea>
+        <p class="gf-wmsg" id="gf-wmsg" role="status" aria-live="polite"></p>
+        <div class="gf-wbtns">
+          <button type="button" class="gf-wclose" id="gf-wback">Quay lại</button>
+          <button type="submit" class="gf-wsend" id="gf-wsend">Gửi thư 💌</button>
+        </div>
       </div>
     </form>
   </div>
