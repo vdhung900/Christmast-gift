@@ -339,7 +339,7 @@ body[data-stage="intro"] #lt-root.is-in .lt-env{ pointer-events:auto; cursor:poi
 #lt-root.is-crack .lt-seal-r{ transform:translate3d(24px,64px,0) rotate(30deg); opacity:0; }
 
 .lt-invite{
-  position:relative; margin:clamp(34px, 6vh, 52px) 0 0; max-width:min(84vw, 360px); text-align:center;
+  position:relative; margin:clamp(34px, 6vh, 52px) 0 0; max-width:min(76vw, 300px); text-align:center;
   font-family:var(--font-body); font-style:italic; font-size:clamp(14px, 3.9vw, 16px); line-height:1.5;
   color:var(--champagne); text-wrap:balance;
   text-shadow:0 1px 10px rgba(6,14,16,.9), 0 0 2px rgba(6,14,16,.6);
@@ -423,7 +423,7 @@ body[data-stage="letter"] #lt-root.is-card .lt-card{ pointer-events:auto; cursor
 
 .lt-sign{ margin:1.1em 0 0; text-align:right; font-family:var(--font-hand); color:var(--wine); line-height:1.25; }
 .lt-sign span{ display:block; clip-path:inset(0 100% 0 0); -webkit-clip-path:inset(0 100% 0 0); transition:clip-path 1.3s cubic-bezier(.5,.1,.3,1), -webkit-clip-path 1.3s cubic-bezier(.5,.1,.3,1); }
-.lt-sign-1{ font-size:clamp(20px, 5.6vw, 25px); font-weight:500; }
+.lt-sign-1{ font-size:clamp(24px, 6.6vw, 30px); font-weight:700; padding-right:4px; }
 .lt-sign-2{ font-size:clamp(25px, 7.2vw, 32px); font-weight:700; padding-right:2px; }
 #lt-root.is-sign1 .lt-sign-1, #lt-root.is-sign2 .lt-sign-2{ clip-path:inset(0 -6% 0 0); -webkit-clip-path:inset(0 -6% 0 0); }
 #lt-root.is-sign2 .lt-sign-2{ transition-duration:1.6s; }
@@ -713,7 +713,12 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-replay{ pointe
 .gf-replay{ z-index:4; }
 
 /* ===== memories ===== */
-#mm-root{ position:absolute; inset:0; pointer-events:none; visibility:hidden; --pw:min(54vw, calc(var(--vh) * .25), 230px); }
+#mm-root{
+  position:absolute; inset:0; pointer-events:none; visibility:hidden;
+  /* photo height: every frame shares it so the string hangs evenly; shrinks on short screens */
+  --ph:max(140px, min(calc(var(--vh) - 500px - var(--safe-top) - var(--safe-bottom)), calc(var(--vh) * .36), 330px));
+  --pw:calc(var(--ph) * .8);
+}
 #mm-root.is-in{ visibility:visible; }
 #mm-root.mm-hard, #mm-root.mm-hard *{ transition:none !important; animation:none !important; }
 
@@ -758,14 +763,15 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-replay{ pointe
 #mm-root.is-in .mm-gallery{ opacity:1; }
 body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointer-events:auto; }
 .mm-scroller{
-  overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;
+  --edge:clamp(20px, 6vw, 72px);
+  overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-padding-inline:var(--edge); -webkit-overflow-scrolling:touch;
   overscroll-behavior-x:contain; scrollbar-width:none; touch-action:pan-x;
 }
 .mm-scroller::-webkit-scrollbar{ display:none; }
 .mm-track{
   position:relative; display:flex; align-items:flex-start; gap:clamp(18px, 5vw, 34px);
   width:max-content; margin:0; list-style:none;
-  padding:30px calc(50vw - var(--pw) / 2) 22px;
+  padding:30px var(--edge) 22px;
 }
 .mm-track::before{ /* the string */
   content:""; position:absolute; left:0; right:0; top:23px; height:1.5px;
@@ -779,7 +785,7 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
 @keyframes mmTwinkle{ 0%,100%{ opacity:1; } 50%{ opacity:.45; } }
 
 .mm-photo{
-  position:relative; flex:none; width:var(--pw); scroll-snap-align:center;
+  position:relative; flex:none; width:min(calc(var(--ph) * var(--ar, .8) + 16px), 84vw); scroll-snap-align:start;
   opacity:0; transform:translate3d(0,-26px,0);
   transition:opacity .9s var(--ease-soft), transform 1.1s var(--ease-out);
   transition-delay:calc(.7s + var(--i) * .13s);
@@ -806,8 +812,6 @@ body[data-stage="memories"] #mm-root.is-in:not(.is-leaving) .mm-scroller{ pointe
 }
 @supports not (aspect-ratio:1/1){ .mm-media{ height:calc(var(--pw) * 1.25 - 20px); } }
 .mm-pic{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
-/* landscape photos get a wider frame so they keep a similar visual weight */
-.mm-photo.mm-wide{ width:calc(var(--pw) * 1.3); }
 .mm-cap{
   display:block; min-height:clamp(30px, 4.6vh, 40px); padding:5px 4px 7px;
   font-family:var(--font-hand); font-size:clamp(15px, 4.3vw, 18px); line-height:1.2; color:var(--ink);
@@ -864,7 +868,6 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
   .mm-replay:hover svg{ transform:rotate(-45deg); }
 }
 
-@media (min-width:768px){ #mm-root{ --pw:min(26vw, calc(var(--vh) * .3), 240px); } }
 @media (prefers-reduced-motion: reduce){ .mm-swing, .mm-track::after{ animation:none; } }
 
 </style>
@@ -2826,6 +2829,7 @@ App.register('gift', {
    rồi ghi chú thích (có thể để trống). Ảnh nào không có file sẽ tự ẩn. */
 const LOVE_START = '2026-07-28T00:00:00+07:00';
 const PHOTOS = [
+  { src: 'photos/8.jpg', caption: '' },
   { src: 'photos/1.jpg', caption: '' },
   { src: 'photos/2.jpg', caption: '' },
   { src: 'photos/3.jpg', caption: '' },
@@ -2833,7 +2837,6 @@ const PHOTOS = [
   { src: 'photos/5.jpg', caption: '' },
   { src: 'photos/6.jpg', caption: '' },
   { src: 'photos/7.jpg', caption: '' },
-  { src: 'photos/8.jpg', caption: '' },
   { src: 'photos/9.jpg', caption: '' },
   { src: 'photos/10.jpg', caption: '' },
 ];
@@ -2870,8 +2873,7 @@ function buildPhotos() {
         loaded++; li.classList.remove('mm-missing');
         // frame follows the photo's own shape (portrait / landscape / square), clamped
         const ar = img.naturalWidth / img.naturalHeight || .8;
-        li.style.setProperty('--ar', Math.min(1.5, Math.max(.75, ar)).toFixed(3));
-        if (ar > 1.05) li.classList.add('mm-wide');
+        li.style.setProperty('--ar', Math.min(1.6, Math.max(.66, ar)).toFixed(3));
       }
       if (settled === PHOTOS.length) finishLoading(demo);
     };

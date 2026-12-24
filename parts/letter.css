@@ -118,7 +118,7 @@ body[data-stage="intro"] #lt-root.is-in .lt-env{ pointer-events:auto; cursor:poi
 #lt-root.is-crack .lt-seal-r{ transform:translate3d(24px,64px,0) rotate(30deg); opacity:0; }
 
 .lt-invite{
-  position:relative; margin:clamp(34px, 6vh, 52px) 0 0; max-width:min(84vw, 360px); text-align:center;
+  position:relative; margin:clamp(34px, 6vh, 52px) 0 0; max-width:min(76vw, 300px); text-align:center;
   font-family:var(--font-body); font-style:italic; font-size:clamp(14px, 3.9vw, 16px); line-height:1.5;
   color:var(--champagne); text-wrap:balance;
   text-shadow:0 1px 10px rgba(6,14,16,.9), 0 0 2px rgba(6,14,16,.6);
@@ -202,7 +202,7 @@ body[data-stage="letter"] #lt-root.is-card .lt-card{ pointer-events:auto; cursor
 
 .lt-sign{ margin:1.1em 0 0; text-align:right; font-family:var(--font-hand); color:var(--wine); line-height:1.25; }
 .lt-sign span{ display:block; clip-path:inset(0 100% 0 0); -webkit-clip-path:inset(0 100% 0 0); transition:clip-path 1.3s cubic-bezier(.5,.1,.3,1), -webkit-clip-path 1.3s cubic-bezier(.5,.1,.3,1); }
-.lt-sign-1{ font-size:clamp(20px, 5.6vw, 25px); font-weight:500; }
+.lt-sign-1{ font-size:clamp(24px, 6.6vw, 30px); font-weight:700; padding-right:4px; }
 .lt-sign-2{ font-size:clamp(25px, 7.2vw, 32px); font-weight:700; padding-right:2px; }
 #lt-root.is-sign1 .lt-sign-1, #lt-root.is-sign2 .lt-sign-2{ clip-path:inset(0 -6% 0 0); -webkit-clip-path:inset(0 -6% 0 0); }
 #lt-root.is-sign2 .lt-sign-2{ transition-duration:1.6s; }

@@ -4,6 +4,7 @@
    rồi ghi chú thích (có thể để trống). Ảnh nào không có file sẽ tự ẩn. */
 const LOVE_START = '2026-07-28T00:00:00+07:00';
 const PHOTOS = [
+  { src: 'photos/8.jpg', caption: '' },
   { src: 'photos/1.jpg', caption: '' },
   { src: 'photos/2.jpg', caption: '' },
   { src: 'photos/3.jpg', caption: '' },
@@ -11,7 +12,6 @@ const PHOTOS = [
   { src: 'photos/5.jpg', caption: '' },
   { src: 'photos/6.jpg', caption: '' },
   { src: 'photos/7.jpg', caption: '' },
-  { src: 'photos/8.jpg', caption: '' },
   { src: 'photos/9.jpg', caption: '' },
   { src: 'photos/10.jpg', caption: '' },
 ];
@@ -48,8 +48,7 @@ function buildPhotos() {
         loaded++; li.classList.remove('mm-missing');
         // frame follows the photo's own shape (portrait / landscape / square), clamped
         const ar = img.naturalWidth / img.naturalHeight || .8;
-        li.style.setProperty('--ar', Math.min(1.5, Math.max(.75, ar)).toFixed(3));
-        if (ar > 1.05) li.classList.add('mm-wide');
+        li.style.setProperty('--ar', Math.min(1.6, Math.max(.66, ar)).toFixed(3));
       }
       if (settled === PHOTOS.length) finishLoading(demo);
     };
