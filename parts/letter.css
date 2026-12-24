@@ -8,9 +8,7 @@
   padding:calc(var(--safe-top) + 24px) 16px calc(19vh + var(--safe-bottom));
   transition:opacity .9s var(--ease-soft), visibility 0s linear .9s;
 }
-body[data-stage="letter"] .lt-intro,
-body[data-stage="gift"] .lt-intro,
-body[data-stage="finale"] .lt-intro{ opacity:0; visibility:hidden; }
+body:not([data-stage="intro"]):not([data-stage="opening"]) .lt-intro{ opacity:0; visibility:hidden; }
 
 .lt-env{
   --w:min(78vw, 340px);
@@ -139,7 +137,7 @@ body[data-stage="intro"] #lt-root.is-in .lt-env{ pointer-events:auto; cursor:poi
 }
 @media (min-width:640px){ .lt-stage{ padding-top:calc(var(--safe-top) + 40px); } }
 #lt-root.is-card .lt-stage{ visibility:visible; }
-body[data-stage="gift"] .lt-stage, body[data-stage="finale"] .lt-stage{
+body[data-stage="gift"] .lt-stage, body[data-stage="finale"] .lt-stage, body[data-stage="memories"] .lt-stage{
   opacity:0; transform:translate3d(0,-18px,0) scale(.96); visibility:hidden;
   transition:opacity .8s var(--ease-soft), transform .9s var(--ease-out), visibility 0s linear .9s;
 }

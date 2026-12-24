@@ -372,10 +372,9 @@ function onReplay(){
   GF.state = 'leaving';
   cls('is-leaving');
   later(() => {
-    App.fx && App.fx.clear();
-    App.emit('reset');
-    App.go('intro');
-  }, 650);
+    cancelAnimationFrame(GF.raf); GF.raf = 0;   // heart is hidden now; stop drawing it
+    App.go('memories');
+  }, 700);
 }
 
 function reset(){
