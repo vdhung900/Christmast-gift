@@ -113,8 +113,8 @@
   </div>
 
   <button id="gf-wish" class="gf-wish" type="button" data-interactive aria-haspopup="dialog">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.4 5.3 5.8.6-4.3 3.9 1.2 5.7L12 15.8l-5.1 2.9 1.2-5.7L3.8 9.1l5.8-.6z"/></svg>
-    <span>Viết điều ước của em</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.8 6.6 12 12.6l8.2-6"/></svg>
+    <span>Gửi thư cho ông già Noel</span>
   </button>
 
   <button id="gf-replay" class="gf-replay" type="button" data-interactive>
@@ -123,13 +123,14 @@
   </button>
   <div class="gf-wsheet" id="gf-wsheet" role="dialog" aria-modal="true" aria-labelledby="gf-wtitle" data-interactive hidden>
     <form class="gf-wcard" id="gf-wform" autocomplete="off">
-      <p class="gf-wtitle" id="gf-wtitle">Điều ước Giáng sinh của em</p>
-      <p class="gf-wnote">Em ước gì, viết vào đây rồi gửi cho anh nhé.</p>
-      <textarea id="gf-wtext" class="gf-wtext" rows="5" maxlength="600" placeholder="Em ước..." aria-label="Điều ước của em"></textarea>
+      <p class="gf-wtitle" id="gf-wtitle">Thư gửi ông già Noel 🎅</p>
+      <p class="gf-wnote">Giáng sinh này em ước gì, viết hết vào đây nhé.</p>
+      <textarea id="gf-wtext" class="gf-wtext" rows="5" maxlength="600" placeholder="Ông già Noel ơi, em ước..." aria-label="Thư gửi ông già Noel"></textarea>
       <p class="gf-wmsg" id="gf-wmsg" role="status" aria-live="polite"></p>
+      <button type="button" class="gf-walt" id="gf-walt" hidden>Gửi qua Messenger, Zalo...</button>
       <div class="gf-wbtns">
         <button type="button" class="gf-wclose" id="gf-wclose">Để sau</button>
-        <button type="submit" class="gf-wsend" id="gf-wsend">Gửi cho anh ❤️</button>
+        <button type="submit" class="gf-wsend" id="gf-wsend">Gửi thư 💌</button>
       </div>
     </form>
   </div>

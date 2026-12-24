@@ -402,11 +402,10 @@ function reset(){
 }
 
 /* ---------------- wish ----------------
-   Không có máy chủ: khi em bấm gửi, điện thoại mở bảng Chia sẻ (Messenger, Zalo, iMessage...)
-   với điều ước đã soạn sẵn. Điền WISH_SMS (số điện thoại) hoặc WISH_EMAIL nếu muốn gửi thẳng
-   về một nơi khi máy không có bảng Chia sẻ. */
-const WISH_SMS = '';
-const WISH_EMAIL = '';
+   Không có máy chủ: nút "Gửi thư" mở ứng dụng Mail với thư soạn sẵn gửi tới WISH_EMAIL.
+   Nút phụ "Gửi qua Messenger, Zalo..." mở bảng Chia sẻ của điện thoại. */
+const WISH_EMAIL = 'vodinhhung400@gmail.com';
+const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
 const WISH_KEY = 'xmas-wish-draft';
 function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
 function openWish(){
@@ -427,28 +426,32 @@ function closeWish(now){
   else setTimeout(() => { if (!s.classList.contains('is-open')) s.hidden = true; }, 450);
   if (now !== true) GF.wish.focus({ preventScroll: true });
 }
-async function sendWish(e){
-  e.preventDefault();
+async function sendWish(e, viaShare){
+  e && e.preventDefault && e.preventDefault();
   const wish = GF.wtext.value.trim();
-  if (!wish) { GF.wmsg.textContent = 'Em viết điều ước trước đã nhé.'; GF.wtext.focus(); return; }
-  const text = 'Điều ước Giáng sinh của em 🎄❤️\n\n' + wish;
+  if (!wish) { GF.wmsg.textContent = 'Em viết thư trước đã nhé.'; GF.wtext.focus(); return; }
+  const text = 'Ông già Noel ơi 🎅\n\n' + wish;
   const done = msg => {
     GF.wmsg.textContent = msg;
     GF.wish.classList.add('is-sent');
-    GF.wish.querySelector('span').textContent = 'Đã gửi điều ước';
+    GF.wish.querySelector('span').textContent = 'Đã gửi thư cho ông già Noel';
     const r = GF.wsend.getBoundingClientRect();
     App.fx && App.fx.burst(r.left + r.width / 2, r.top, { kinds: ['heart', 'star', 'spark'], count: 34, power: 1, spread: Math.PI * 2 });
     setTimeout(() => closeWish(), 1800);
   };
+  if (WISH_EMAIL && !viaShare) {
+    store(null);
+    location.href = 'mailto:' + WISH_EMAIL + '?subject=' + encodeURIComponent(WISH_SUBJECT) + '&body=' + encodeURIComponent(text);
+    done('Em bấm Gửi trong ứng dụng Mail là thư bay đến ông già Noel ngay 💌');
+    return;
+  }
   if (navigator.share) {
-    try { await navigator.share({ text }); store(null); done('Điều ước đã bay đến chỗ anh rồi ❤️'); }
+    try { await navigator.share({ title: WISH_SUBJECT, text }); store(null); done('Thư đã bay đến ông già Noel rồi 💌'); }
     catch (err) { if (err && err.name !== 'AbortError') GF.wmsg.textContent = 'Chưa gửi được, em thử lại nhé.'; }
     return;
   }
-  if (WISH_SMS) { store(null); location.href = 'sms:' + WISH_SMS + '?&body=' + encodeURIComponent(text); done('Em bấm gửi tin nhắn cho anh nhé ❤️'); return; }
-  if (WISH_EMAIL) { store(null); location.href = 'mailto:' + WISH_EMAIL + '?subject=' + encodeURIComponent('Điều ước Giáng sinh của em') + '&body=' + encodeURIComponent(text); done('Em bấm gửi thư cho anh nhé ❤️'); return; }
-  try { await navigator.clipboard.writeText(text); done('Đã chép điều ước, em dán vào tin nhắn gửi anh nhé ❤️'); }
-  catch (err) { GF.wmsg.textContent = 'Em chụp màn hình điều ước gửi anh nhé ❤️'; }
+  try { await navigator.clipboard.writeText(text); done('Đã chép thư, em dán vào tin nhắn gửi đi nhé 💌'); }
+  catch (err) { GF.wmsg.textContent = 'Em chụp màn hình lá thư gửi đi nhé 💌'; }
 }
 
 function onResize(){
@@ -479,6 +482,8 @@ App.register('gift', {
     GF.wish.addEventListener('click', openWish);
     document.getElementById('gf-wform').addEventListener('submit', sendWish);
     document.getElementById('gf-wclose').addEventListener('click', () => closeWish());
+    const alt = document.getElementById('gf-walt');
+    if (WISH_EMAIL && navigator.share) { alt.hidden = false; alt.addEventListener('click', e => sendWish(e, true)); }
     GF.wsheet.addEventListener('click', e => { if (e.target === GF.wsheet) closeWish(); });
     GF.wsheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeWish(); });
     GF.wtext.addEventListener('input', () => { GF.wmsg.textContent = ''; store(GF.wtext.value); });
