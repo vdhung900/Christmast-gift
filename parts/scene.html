@@ -1,0 +1,205 @@
+<!-- ===== SCENE: background world (owned by scene agent) ===== -->
+<svg class="sc-defs" width="0" height="0" focusable="false" aria-hidden="true">
+  <defs>
+    <!-- hills -->
+    <linearGradient id="sc-g-hill-back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22404a"/><stop offset=".35" stop-color="#18323a"/><stop offset="1" stop-color="#10232a"/>
+    </linearGradient>
+    <linearGradient id="sc-g-hill-front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a343a"/><stop offset=".4" stop-color="#122a2e"/><stop offset="1" stop-color="#0c1f22"/>
+    </linearGradient>
+    <linearGradient id="sc-g-hill-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8e6ea" stop-opacity=".2"/><stop offset=".12" stop-color="#d8e6ea" stop-opacity=".05"/><stop offset=".3" stop-color="#d8e6ea" stop-opacity="0"/>
+    </linearGradient>
+    <!-- ground snow -->
+    <linearGradient id="sc-g-snow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#93a8ad"/><stop offset=".18" stop-color="#6c8489"/><stop offset=".55" stop-color="#435b61"/><stop offset="1" stop-color="#22343a"/>
+    </linearGradient>
+    <linearGradient id="sc-g-snow2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8aa1a6"/><stop offset=".3" stop-color="#5c747a"/><stop offset="1" stop-color="#22343a"/>
+    </linearGradient>
+    <linearGradient id="sc-g-snowmid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f6a70"/><stop offset="1" stop-color="#253a3f"/>
+    </linearGradient>
+    <!-- tree -->
+    <linearGradient id="sc-g-tier" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d2219"/><stop offset=".3" stop-color="#173a2c"/><stop offset=".62" stop-color="#2a5644"/><stop offset=".85" stop-color="#2f5a47"/><stop offset="1" stop-color="#1b3a2e"/>
+    </linearGradient>
+    <linearGradient id="sc-g-tier-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#06120d" stop-opacity=".6"/><stop offset=".42" stop-color="#06120d" stop-opacity="0"/><stop offset=".85" stop-color="#e6cc94" stop-opacity="0"/><stop offset="1" stop-color="#e6cc94" stop-opacity=".08"/>
+    </linearGradient>
+    <linearGradient id="sc-g-trunk" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1e120c"/><stop offset=".55" stop-color="#4a2e1e"/><stop offset="1" stop-color="#2a1a11"/>
+    </linearGradient>
+    <radialGradient id="sc-g-mound" cx=".5" cy=".35" r=".65">
+      <stop offset="0" stop-color="#d9e2e1"/><stop offset=".6" stop-color="#a7b9bb"/><stop offset="1" stop-color="#6f878c"/>
+    </radialGradient>
+    <!-- ornaments -->
+    <radialGradient id="sc-g-orn-wine" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#d9687a"/><stop offset=".32" stop-color="#9c3444"/><stop offset=".72" stop-color="#6a1626"/><stop offset="1" stop-color="#360912"/>
+    </radialGradient>
+    <radialGradient id="sc-g-orn-gold" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#fdeec4"/><stop offset=".3" stop-color="#e2b86c"/><stop offset=".72" stop-color="#a87b35"/><stop offset="1" stop-color="#553a17"/>
+    </radialGradient>
+    <radialGradient id="sc-g-orn-champ" cx=".36" cy=".32" r=".75">
+      <stop offset="0" stop-color="#fff8e6"/><stop offset=".35" stop-color="#e6cc94"/><stop offset=".8" stop-color="#9c8150"/><stop offset="1" stop-color="#5a4626"/>
+    </radialGradient>
+    <!-- light halos -->
+    <radialGradient id="sc-g-halo-gold"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset=".35" stop-color="#f0b860" stop-opacity=".35"/><stop offset="1" stop-color="#d4a95a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sc-g-halo-rose"><stop offset="0" stop-color="#ffc1c4" stop-opacity=".9"/><stop offset=".35" stop-color="#d9798a" stop-opacity=".35"/><stop offset="1" stop-color="#d9798a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sc-g-halo-champ"><stop offset="0" stop-color="#fff4d6" stop-opacity=".9"/><stop offset=".35" stop-color="#e6cc94" stop-opacity=".35"/><stop offset="1" stop-color="#e6cc94" stop-opacity="0"/></radialGradient>
+    <!-- star -->
+    <radialGradient id="sc-g-star" cx=".5" cy=".45" r=".6">
+      <stop offset="0" stop-color="#fffbef"/><stop offset=".4" stop-color="#f6e2a8"/><stop offset="1" stop-color="#c8963f"/>
+    </radialGradient>
+    <radialGradient id="sc-g-starglow">
+      <stop offset="0" stop-color="#fff1cc" stop-opacity=".85"/><stop offset=".18" stop-color="#f3d58f" stop-opacity=".45"/><stop offset=".45" stop-color="#d4a95a" stop-opacity=".14"/><stop offset="1" stop-color="#d4a95a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sc-g-ray" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff1cc" stop-opacity="0"/><stop offset=".5" stop-color="#fff1cc" stop-opacity=".9"/><stop offset="1" stop-color="#fff1cc" stop-opacity="0"/>
+    </linearGradient>
+    <!-- gifts -->
+    <linearGradient id="sc-g-box-wine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#94283a"/><stop offset="1" stop-color="#4e0f1c"/></linearGradient>
+    <linearGradient id="sc-g-box-wine-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e1422"/><stop offset="1" stop-color="#2e0811"/></linearGradient>
+    <linearGradient id="sc-g-box-pine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5a47"/><stop offset="1" stop-color="#12281f"/></linearGradient>
+    <linearGradient id="sc-g-box-pine-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a3a2d"/><stop offset="1" stop-color="#0a1912"/></linearGradient>
+    <linearGradient id="sc-g-box-champ" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efdcae"/><stop offset="1" stop-color="#a88a55"/></linearGradient>
+    <linearGradient id="sc-g-box-champ-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b79a62"/><stop offset="1" stop-color="#6e5733"/></linearGradient>
+    <linearGradient id="sc-g-ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a87b35"/><stop offset=".5" stop-color="#f3dc9e"/><stop offset="1" stop-color="#b8893f"/></linearGradient>
+    <linearGradient id="sc-g-ribbon-w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a1220"/><stop offset=".5" stop-color="#b13b50"/><stop offset="1" stop-color="#6a1626"/></linearGradient>
+    <radialGradient id="sc-g-shadow"><stop offset="0" stop-color="#050b0d" stop-opacity=".6"/><stop offset="1" stop-color="#050b0d" stop-opacity="0"/></radialGradient>
+    <!-- lantern -->
+    <radialGradient id="sc-g-glass" cx=".5" cy=".62" r=".7">
+      <stop offset="0" stop-color="#fff3cf"/><stop offset=".3" stop-color="#f1c477"/><stop offset=".75" stop-color="#b9772f"/><stop offset="1" stop-color="#5a3315"/>
+    </radialGradient>
+    <radialGradient id="sc-g-flame" cx=".5" cy=".7" r=".6">
+      <stop offset="0" stop-color="#fffdf2"/><stop offset=".45" stop-color="#ffe2a0"/><stop offset="1" stop-color="#f0a948" stop-opacity=".2"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<!-- far: snowy hills + tiny pines (cool, hazy) -->
+<div class="sc-plane sc-far" data-depth="far">
+  <svg class="sc-layer" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <path id="sc-ridge-back" fill="url(#sc-g-hill-back)" d="M0,232 C120,196 230,168 360,182 C470,194 540,150 660,140 C780,130 860,176 980,188 C1100,200 1170,150 1290,146 C1410,142 1500,176 1600,196 L1600,600 L0,600 Z"/>
+    <path fill="url(#sc-g-hill-sheen)" d="M0,232 C120,196 230,168 360,182 C470,194 540,150 660,140 C780,130 860,176 980,188 C1100,200 1170,150 1290,146 C1410,142 1500,176 1600,196 L1600,600 L0,600 Z"/>
+    <g id="sc-far-pines-back" fill="#14292f"></g>
+    <path id="sc-ridge-front" fill="url(#sc-g-hill-front)" d="M0,318 C150,282 300,270 440,296 C580,322 690,262 840,258 C990,254 1080,306 1230,300 C1370,294 1480,268 1600,282 L1600,600 L0,600 Z"/>
+    <path fill="url(#sc-g-hill-sheen)" opacity=".8" d="M0,318 C150,282 300,270 440,296 C580,322 690,262 840,258 C990,254 1080,306 1230,300 C1370,294 1480,268 1600,282 L1600,600 L0,600 Z"/>
+    <g id="sc-far-pines-front" fill="#0f2226"></g>
+  </svg>
+</div>
+
+<!-- mid: pine forest -->
+<div class="sc-plane sc-mid" data-depth="mid">
+  <svg class="sc-layer" viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <g id="sc-mid-pines-back"></g>
+    <path fill="url(#sc-g-snowmid)" d="M0,540 C300,520 500,548 800,532 C1100,516 1300,544 1600,526 L1600,600 L0,600 Z"/>
+    <g id="sc-mid-pines-front"></g>
+  </svg>
+</div>
+
+<!-- near: snow ground, warm light, tree, gifts, lantern -->
+<div class="sc-plane sc-near" data-depth="near">
+  <svg class="sc-ground" viewBox="0 0 1600 300" preserveAspectRatio="none" focusable="false">
+    <path fill="url(#sc-g-snow)" d="M0,78 C260,44 520,70 800,62 C1080,54 1340,86 1600,58 L1600,300 L0,300 Z"/>
+    <path fill="none" stroke="#e8eeec" stroke-opacity=".45" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M0,78 C260,44 520,70 800,62 C1080,54 1340,86 1600,58"/>
+    <path fill="url(#sc-g-snow2)" opacity=".85" d="M0,190 C260,150 560,196 880,170 C1180,146 1400,184 1600,160 L1600,300 L0,300 Z"/>
+    <path fill="none" stroke="#dfe7e6" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke" d="M0,190 C260,150 560,196 880,170 C1180,146 1400,184 1600,160"/>
+  </svg>
+
+  <div class="sc-pool sc-pool-tree"></div>
+  <div class="sc-pool sc-pool-lantern"></div>
+  <div class="sc-glints" id="sc-glints"></div>
+
+  <div class="sc-treewrap" id="sc-treewrap">
+    <div class="sc-treeglow"></div>
+    <div id="sc-tree" data-interactive role="button" tabindex="0" aria-label="Cây thông Noel">
+      <svg class="sc-tree-svg" viewBox="0 0 400 600" focusable="false">
+        <ellipse cx="200" cy="584" rx="150" ry="14" fill="url(#sc-g-shadow)"/>
+        <path fill="url(#sc-g-trunk)" d="M184,520 L182,580 Q200,586 218,580 L216,520 Z"/>
+        <path fill="url(#sc-g-mound)" d="M120,584 C140,566 172,566 200,568 C232,566 262,568 282,584 C250,592 150,592 120,584 Z"/>
+        <g class="sc-tiers" id="sc-tiers"></g>
+        <g id="sc-wires" fill="none" stroke="#1a100b" stroke-opacity=".55" stroke-width="1"></g>
+        <g id="sc-orns"></g>
+        <g id="sc-lights"></g>
+        <g class="sc-star" id="sc-star">
+          <circle class="sc-star-glow" cx="200" cy="72" r="78" fill="url(#sc-g-starglow)"/>
+          <g class="sc-star-rays">
+            <rect x="120" y="71" width="160" height="2" rx="1" fill="url(#sc-g-ray)"/>
+            <rect x="120" y="71" width="160" height="2" rx="1" fill="url(#sc-g-ray)" transform="rotate(90 200 72)"/>
+          </g>
+          <path class="sc-star-body" fill="url(#sc-g-star)" stroke="#a87b35" stroke-opacity=".7" stroke-width=".8" d="M200,46 L206.7,62.8 L224.7,64 L210.8,75.6 L215.3,93.2 L200,83.5 L184.7,93.2 L189.2,75.6 L175.3,64 L193.3,62.8 Z"/>
+        </g>
+      </svg>
+    </div>
+    <svg class="sc-gifts" viewBox="0 0 300 160" focusable="false">
+      <ellipse cx="150" cy="148" rx="150" ry="13" fill="url(#sc-g-shadow)"/>
+      <!-- box A: wine, large -->
+      <g>
+        <path fill="url(#sc-g-box-wine-s)" d="M118,66 L136,52 L136,128 L118,144 Z"/>
+        <path fill="url(#sc-g-box-wine)" d="M22,66 L118,66 L118,144 L22,144 Z"/>
+        <path fill="#a8394b" d="M22,66 L118,66 L136,52 L40,52 Z"/>
+        <path fill="url(#sc-g-ribbon)" d="M62,66 L76,66 L76,144 L62,144 Z"/>
+        <path fill="#e9cf91" d="M62,66 L76,66 L94,52 L80,52 Z"/>
+        <path fill="#b8893f" d="M124,61 L130,57 L130,133 L124,139 Z" opacity=".85"/>
+        <path fill="#f3dc9e" d="M71,59 C52,40 44,52 58,60 C62,62 68,61 71,59 Z"/>
+        <path fill="#d9b673" d="M73,59 C90,38 102,50 86,60 C82,62 76,61 73,59 Z"/>
+        <path fill="#c99d52" d="M70,59 L62,76 L67,74 L71,79 L72,60 Z"/>
+        <circle cx="72" cy="59" r="4" fill="#f6e2a8"/>
+        <path fill="#e8eeec" opacity=".7" d="M40,52 C70,48 110,50 136,52 L131,56 C100,54 70,54 44,55 Z"/>
+      </g>
+      <!-- box C: champagne, small, right -->
+      <g>
+        <path fill="url(#sc-g-box-champ-s)" d="M268,110 L280,100 L280,138 L268,148 Z"/>
+        <path fill="url(#sc-g-box-champ)" d="M212,110 L268,110 L268,148 L212,148 Z"/>
+        <path fill="#f6e9c8" d="M212,110 L268,110 L280,100 L224,100 Z"/>
+        <path fill="url(#sc-g-ribbon-w)" d="M235,110 L245,110 L245,148 L235,148 Z"/>
+        <path fill="#8e2537" d="M235,110 L245,110 L257,100 L247,100 Z"/>
+        <path fill="#9c3444" d="M240,104 C228,90 222,100 232,106 Z"/>
+        <path fill="#7a1f2e" d="M242,104 C254,90 260,100 250,106 Z"/>
+        <circle cx="241" cy="104" r="3" fill="#b13b50"/>
+      </g>
+      <!-- box B: pine, medium, front -->
+      <g>
+        <path fill="url(#sc-g-box-pine-s)" d="M194,98 L208,87 L208,141 L194,154 Z"/>
+        <path fill="url(#sc-g-box-pine)" d="M118,98 L194,98 L194,154 L118,154 Z"/>
+        <path fill="#3d6b56" d="M118,98 L194,98 L208,87 L132,87 Z"/>
+        <path fill="url(#sc-g-ribbon)" d="M118,118 L194,118 L194,128 L118,128 Z"/>
+        <path fill="url(#sc-g-ribbon)" d="M150,98 L161,98 L161,154 L150,154 Z"/>
+        <path fill="#e9cf91" d="M150,98 L161,98 L175,87 L164,87 Z"/>
+        <path fill="#b8893f" d="M194,113 L208,102 L208,111 L194,122 Z" opacity=".85"/>
+        <path fill="#f3dc9e" d="M158,92 C140,76 132,88 146,95 C150,96 155,94 158,92 Z"/>
+        <path fill="#d9b673" d="M160,92 C176,74 188,86 172,95 C168,96 163,94 160,92 Z"/>
+        <circle cx="159" cy="92" r="3.6" fill="#f6e2a8"/>
+        <path fill="#e8eeec" opacity=".65" d="M132,87 C160,84 190,85 208,87 L204,90 C180,88 158,88 136,90 Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="sc-lantern" id="sc-lantern">
+    <div class="sc-lantern-glow"></div>
+    <svg class="sc-lantern-svg" viewBox="0 0 60 110" focusable="false">
+      <ellipse cx="30" cy="104" rx="26" ry="5" fill="url(#sc-g-shadow)"/>
+      <circle cx="30" cy="8" r="4.5" fill="none" stroke="#2c1e14" stroke-width="2"/>
+      <path fill="#2a1d14" d="M12,26 L48,26 L40,14 L20,14 Z"/>
+      <path fill="#e8eeec" opacity=".85" d="M19,15 C26,11 34,11 41,15 L40,17 C33,15 27,15 20,17 Z"/>
+      <rect x="16" y="26" width="28" height="60" rx="2" fill="url(#sc-g-glass)"/>
+      <rect x="26.5" y="62" width="7" height="20" rx="1.5" fill="#f5ead3"/>
+      <path class="sc-flame" fill="url(#sc-g-flame)" d="M30,46 C33,52 35,56 33,60 C32,62 28,62 27,60 C25,56 27,52 30,46 Z"/>
+      <path fill="none" stroke="#2a1d14" stroke-width="2.6" d="M16,26 L16,86 M44,26 L44,86 M30,26 L30,40 M30,84 L30,86"/>
+      <rect x="11" y="85" width="38" height="8" rx="1.5" fill="#2a1d14"/>
+      <path fill="#cfdadb" d="M4,104 C10,94 22,92 30,93 C40,92 52,95 56,104 Z"/>
+    </svg>
+  </div>
+</div>
+
+<!-- bokeh: floating warm orbs, nearest plane -->
+<div class="sc-plane sc-bokeh" data-depth="bokeh">
+  <span class="sc-orb sc-orb-1"></span>
+  <span class="sc-orb sc-orb-2"></span>
+  <span class="sc-orb sc-orb-3"></span>
+  <span class="sc-orb sc-orb-4"></span>
+  <span class="sc-orb sc-orb-5"></span>
+  <span class="sc-orb sc-orb-6"></span>
+</div>

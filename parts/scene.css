@@ -1,0 +1,141 @@
+/* ---- scene: layout ---- */
+.sc-defs{ position:absolute; width:0; height:0; overflow:hidden; }
+.sc-plane{ position:absolute; inset:0; pointer-events:none; }
+.sc-plane.sc-live{ will-change:transform; }
+.sc-layer{ position:absolute; left:-32px; bottom:0; width:calc(100% + 64px); display:block; overflow:visible; }
+.sc-far .sc-layer{ height:calc(var(--vh) * .58); }
+.sc-mid .sc-layer{ height:calc(var(--vh) * .6); }
+.sc-ground{ position:absolute; left:-48px; bottom:-2px; width:calc(100% + 96px); height:calc(var(--vh) * .25); display:block; }
+
+/* warm light pools on the snow */
+.sc-pool{ position:absolute; border-radius:50%; pointer-events:none; }
+.sc-pool-tree{
+  left:calc(12vw - var(--vh) * .3); bottom:calc(var(--vh) * -.02);
+  width:calc(var(--vh) * .6); height:calc(var(--vh) * .16);
+  background:radial-gradient(closest-side, rgba(240,196,120,.34), rgba(212,169,90,.14) 55%, rgba(212,169,90,0));
+  animation:scPool 5.5s ease-in-out infinite;
+}
+.sc-pool-lantern{
+  right:calc(8vw - var(--vh) * .06); bottom:calc(var(--vh) * .02);
+  width:calc(var(--vh) * .26); height:calc(var(--vh) * .07);
+  background:radial-gradient(closest-side, rgba(244,192,110,.38), rgba(212,169,90,.12) 60%, rgba(212,169,90,0));
+  animation:scFlicker 3.1s steps(1,end) infinite, scPool 4.2s ease-in-out infinite;
+}
+@keyframes scPool{ 0%,100%{ opacity:.85; transform:scale(1); } 50%{ opacity:1; transform:scale(1.05); } }
+@keyframes scFlicker{
+  0%{opacity:.92} 9%{opacity:.8} 14%{opacity:1} 31%{opacity:.86} 38%{opacity:.97} 52%{opacity:.82}
+  61%{opacity:1} 74%{opacity:.88} 83%{opacity:.96} 91%{opacity:.84} 100%{opacity:.92}
+}
+
+/* snow glints */
+.sc-glints{ position:absolute; inset:auto 0 0 0; height:calc(var(--vh) * .2); }
+.sc-glint{
+  position:absolute; width:3px; height:3px; border-radius:50%;
+  background:#fff; box-shadow:0 0 6px 1px rgba(255,246,220,.7);
+  opacity:0; animation:scGlint 4.5s ease-in-out infinite;
+}
+@keyframes scGlint{ 0%,70%,100%{ opacity:0; transform:scale(.4); } 80%{ opacity:.9; transform:scale(1); } }
+
+/* ---- tree ---- */
+.sc-treewrap{
+  position:absolute;
+  --th:calc(var(--vh) * .47);
+  height:var(--th); width:calc(var(--th) * .6667);
+  left:calc(9vw - var(--th) * .3333);
+  bottom:calc(var(--vh) * .028);
+}
+.sc-treeglow{
+  position:absolute; left:-30%; right:-30%; top:2%; bottom:-6%;
+  background:radial-gradient(48% 46% at 50% 52%, rgba(230,180,100,.2), rgba(212,169,90,.07) 55%, rgba(212,169,90,0) 75%);
+  animation:scPool 6s ease-in-out infinite; transition:opacity .6s;
+}
+#sc-tree{
+  position:absolute; inset:0; pointer-events:none; cursor:pointer; outline:none;
+  transform-origin:50% 96%;
+}
+#sc-tree:focus-visible .sc-tree-svg{ filter:drop-shadow(0 0 6px rgba(230,204,148,.75)); }
+.sc-tree-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block; pointer-events:none; }
+#sc-tree .sc-tiers, #sc-tree .sc-star, #sc-tree .sc-hit{ pointer-events:auto; }
+#sc-tree.sc-tap{ animation:scSway .7s var(--ease-out); }
+@keyframes scSway{ 0%{transform:rotate(0)} 25%{transform:rotate(-1.4deg)} 55%{transform:rotate(.9deg)} 80%{transform:rotate(-.35deg)} 100%{transform:rotate(0)} }
+
+/* lights: 4 groups blink staggered */
+.sc-lg{ animation:scBlink 3s ease-in-out infinite; }
+.sc-lg-1{ animation-delay:-.75s; } .sc-lg-2{ animation-delay:-1.5s; } .sc-lg-3{ animation-delay:-2.25s; }
+@keyframes scBlink{ 0%,100%{ opacity:1; } 50%{ opacity:.32; } }
+#sc-tree.sc-dazzle .sc-lg{ animation:scChase .44s linear infinite; }
+#sc-tree.sc-dazzle .sc-lg-0{ animation-delay:0s; }
+#sc-tree.sc-dazzle .sc-lg-1{ animation-delay:-.33s; }
+#sc-tree.sc-dazzle .sc-lg-2{ animation-delay:-.22s; }
+#sc-tree.sc-dazzle .sc-lg-3{ animation-delay:-.11s; }
+@keyframes scChase{ 0%,30%{ opacity:1; } 45%,100%{ opacity:.12; } }
+
+/* star */
+.sc-star-glow, .sc-star-body, .sc-star-rays{ transform-box:fill-box; transform-origin:center; }
+.sc-star-glow{ animation:scPulse 3.4s ease-in-out infinite; }
+.sc-star-rays{ animation:scRays 3.4s ease-in-out infinite; opacity:.55; }
+.sc-star-body{ transition:transform .5s var(--ease-out); }
+@keyframes scPulse{ 0%,100%{ opacity:.72; transform:scale(.9); } 50%{ opacity:1; transform:scale(1.08); } }
+@keyframes scRays{ 0%,100%{ opacity:.35; transform:scale(.85) rotate(0deg); } 50%{ opacity:.75; transform:scale(1.05) rotate(8deg); } }
+#sc-tree.sc-dazzle .sc-star-glow{ animation:scFlare .7s ease-in-out infinite alternate; }
+#sc-tree.sc-dazzle .sc-star-rays{ animation:scRayFlare 1.4s linear infinite; }
+#sc-tree.sc-dazzle .sc-star-body{ transform:scale(1.18); }
+@keyframes scFlare{ 0%{ opacity:.9; transform:scale(1.2); } 100%{ opacity:1; transform:scale(1.65); } }
+@keyframes scRayFlare{ 0%{ opacity:.95; transform:scale(1.5) rotate(0deg); } 100%{ opacity:.95; transform:scale(1.5) rotate(90deg); } }
+.sc-treewrap.sc-dazzling .sc-treeglow{ animation-duration:1.2s; }
+
+/* gifts */
+.sc-gifts{
+  position:absolute; left:52%; bottom:-3%; width:66%; height:auto; display:block; overflow:visible; pointer-events:none;
+}
+
+/* lantern */
+.sc-lantern{
+  position:absolute; right:8vw; bottom:calc(var(--vh) * .05);
+  height:calc(var(--vh) * .12); width:calc(var(--vh) * .12 * .5455);
+}
+.sc-lantern-svg{ position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
+.sc-lantern-glow{
+  position:absolute; left:-140%; right:-140%; top:-40%; bottom:-10%;
+  background:radial-gradient(closest-side, rgba(255,214,140,.42), rgba(230,170,90,.14) 50%, rgba(212,169,90,0));
+  animation:scFlicker 2.7s steps(1,end) infinite;
+}
+.sc-flame{ transform-box:fill-box; transform-origin:50% 100%; animation:scFlame 1.6s ease-in-out infinite; }
+@keyframes scFlame{ 0%,100%{ transform:scale(1,1) skewX(0deg); } 25%{ transform:scale(.94,1.08) skewX(2deg); } 50%{ transform:scale(1.04,.95) skewX(-1.5deg); } 75%{ transform:scale(.97,1.04) skewX(1deg); } }
+
+/* bokeh orbs */
+.sc-orb{
+  position:absolute; border-radius:50%; opacity:.55;
+  background:radial-gradient(closest-side, rgba(244,210,150,.5), rgba(230,190,120,.2) 55%, rgba(230,190,120,0));
+  animation:scFloat 16s ease-in-out infinite alternate;
+}
+.sc-orb-1{ left:4%;  top:46%; width:70px; height:70px; animation-duration:18s; }
+.sc-orb-2{ left:30%; top:66%; width:38px; height:38px; opacity:.4; animation-duration:13s; animation-delay:-4s; }
+.sc-orb-3{ right:6%; top:58%; width:56px; height:56px; animation-duration:15s; animation-delay:-7s; }
+.sc-orb-4{ right:18%; top:76%; width:28px; height:28px; opacity:.45; animation-duration:11s; animation-delay:-2s; }
+.sc-orb-5{ left:12%; top:84%; width:46px; height:46px; opacity:.35; animation-duration:17s; animation-delay:-9s; }
+.sc-orb-6{ right:2%; top:30%; width:90px; height:90px; opacity:.22; animation-duration:21s; animation-delay:-5s;
+  background:radial-gradient(closest-side, rgba(217,121,138,.32), rgba(217,121,138,.1) 55%, rgba(217,121,138,0)); }
+@keyframes scFloat{ 0%{ transform:translate3d(0,0,0) scale(1); } 50%{ transform:translate3d(10px,-16px,0) scale(1.08); } 100%{ transform:translate3d(-8px,-30px,0) scale(.94); } }
+
+/* ---- landscape / desktop ---- */
+@media (min-aspect-ratio: 1/1){
+  .sc-far .sc-layer{ height:calc(var(--vh) * .58); }
+  .sc-mid .sc-layer{ height:calc(var(--vh) * .6); }
+  .sc-ground{ height:calc(var(--vh) * .22); }
+  .sc-treewrap{
+    --th:calc(var(--vh) * .64);
+    left:max(2vw, calc(50% - 230px - var(--th) * .6667));
+    bottom:calc(var(--vh) * .03);
+  }
+  .sc-pool-tree{ left:max(calc(2vw - var(--vh) * .1), calc(50% - 230px - var(--vh) * .64 * .3333 - var(--vh) * .3)); }
+  .sc-lantern{ right:auto; left:min(calc(100% - 9vw), calc(50% + 300px)); bottom:calc(var(--vh) * .05); height:calc(var(--vh) * .14); width:calc(var(--vh) * .14 * .5455); }
+  .sc-pool-lantern{ right:auto; left:calc(min(calc(100% - 9vw), calc(50% + 300px)) + var(--vh) * .038 - var(--vh) * .13); }
+  .sc-orb-1{ left:16%; top:38%; }
+  .sc-orb-3{ right:16%; top:52%; }
+  .sc-orb-6{ right:8%; top:22%; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .sc-orb, .sc-glint, .sc-pool, .sc-treeglow{ animation:none !important; }
+}
