@@ -190,6 +190,65 @@ body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-replay{ pointe
 }
 .gf-root.is-replay .gf-replay:active{ transform:translate(-50%, 0) scale(.97); }
 
+/* ---------- wish ---------- */
+.gf-wish{
+  position:absolute; left:50%; bottom:calc(24px + 46px + 12px + var(--safe-bottom));
+  display:inline-flex; align-items:center; gap:9px; height:48px; padding:0 24px 0 20px;
+  border-radius:999px; border:0;
+  background:linear-gradient(180deg, #f1dcaa, #d9b46c);
+  box-shadow:0 12px 28px -12px rgba(230,204,148,.65), inset 0 1px 0 rgba(255,250,235,.7);
+  color:#4a1220; font-family:var(--font-body); font-weight:600; font-size:15.5px; letter-spacing:.02em; white-space:nowrap;
+  opacity:0; visibility:hidden; transform:translate(-50%, 12px);
+  transition:opacity 1s var(--ease-soft), transform 1.1s var(--ease-out), visibility 0s linear 1s;
+}
+.gf-wish svg{ width:17px; height:17px; flex:none; fill:currentColor; }
+.gf-root.is-replay .gf-wish{ opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
+body[data-stage="finale"] .gf-root.is-replay:not(.is-leaving) .gf-wish{ pointer-events:auto; animation:gfWishGlow 2.8s ease-in-out 1.2s infinite; }
+.gf-root.is-replay .gf-wish:active{ transform:translate(-50%, 0) scale(.97); }
+.gf-root.is-leaving .gf-wish{ opacity:0; transition:opacity .6s var(--ease-soft); }
+.gf-wish.is-sent::after{ content:"✓"; margin-left:2px; }
+@keyframes gfWishGlow{
+  0%,100%{ box-shadow:0 12px 28px -12px rgba(230,204,148,.65), inset 0 1px 0 rgba(255,250,235,.7); }
+  50%{ box-shadow:0 0 0 6px rgba(230,204,148,.16), 0 12px 34px -8px rgba(230,204,148,.8), inset 0 1px 0 rgba(255,250,235,.7); }
+}
+
+.gf-wsheet{
+  position:fixed; inset:0; z-index:25; pointer-events:auto;
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:calc(var(--safe-top) + min(10vh, 90px)) 16px 16px;
+  background:rgba(6,12,15,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  opacity:0; transition:opacity .45s var(--ease-soft);
+}
+.gf-wsheet[hidden]{ display:none; }
+.gf-wsheet.is-open{ opacity:1; }
+.gf-wcard{
+  width:min(100%, 420px); margin:0; padding:24px 20px 18px; border-radius:20px;
+  background:linear-gradient(180deg, #fbf3e2, #f2e4c6);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 1px rgba(168,123,53,.35);
+  color:var(--ink); text-align:center;
+  transform:translateY(18px) scale(.98); transition:transform .55s var(--ease-out);
+}
+.gf-wsheet.is-open .gf-wcard{ transform:none; }
+.gf-wtitle{ margin:0; font-family:var(--font-hand); font-weight:700; font-size:clamp(26px, 7.4vw, 32px); line-height:1.2; color:var(--wine); }
+.gf-wnote{ margin:6px 0 14px; font-family:var(--font-body); font-style:italic; font-size:14.5px; line-height:1.5; color:rgba(58,36,30,.75); }
+.gf-wtext{
+  display:block; width:100%; box-sizing:border-box; min-height:132px; resize:none;
+  padding:12px 14px; border-radius:12px; border:1px solid rgba(168,123,53,.45);
+  background:rgba(255,252,244,.9); color:var(--ink);
+  font-family:var(--font-body); font-size:16px; line-height:1.55; text-align:left;
+  -webkit-user-select:text; user-select:text; outline:none;
+}
+.gf-wtext:focus{ border-color:var(--wine); box-shadow:0 0 0 3px rgba(122,28,44,.14); }
+.gf-wtext::placeholder{ color:rgba(58,36,30,.4); font-style:italic; }
+.gf-wmsg{ min-height:1.4em; margin:8px 0 6px; font-family:var(--font-body); font-size:14px; line-height:1.4; color:var(--wine); }
+.gf-wbtns{ display:flex; gap:10px; }
+.gf-wbtns button{ flex:1; height:46px; border-radius:999px; font-family:var(--font-body); font-size:15px; }
+.gf-wclose{ border:1px solid rgba(168,123,53,.5); background:transparent; color:rgba(58,36,30,.8); }
+.gf-wsend{ flex:1.5 !important; border:0; background:linear-gradient(180deg, #9a2a3d, #6e1828); color:#fbeedb; font-weight:600; box-shadow:0 10px 20px -10px rgba(110,24,40,.8); }
+.gf-wsend:disabled{ opacity:.6; }
+.gf-wbtns button:active{ transform:scale(.97); }
+.gf-wsheet button:focus-visible, .gf-wish:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+
 /* ---------- leaving (replay) ---------- */
 .gf-root.is-leaving .gf-stage,
 .gf-root.is-leaving .gf-canvas{ opacity:0; }

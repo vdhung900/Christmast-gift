@@ -3,6 +3,7 @@
    Ảnh: chạy `python3 photos.py <thư-mục-ảnh>` để tự sắp theo ngày chụp và cập nhật danh sách này,
    hoặc tự sửa tay. `ar` là tỉ lệ rộng/cao của ảnh; `caption` là chú thích (có thể để trống). */
 const LOVE_START = '2026-07-28T00:00:00+07:00';
+// Ảnh đầu tiên trong danh sách luôn đứng đầu; các ảnh còn lại được xáo ngẫu nhiên mỗi lần mở.
 const PHOTOS = [
   { src: 'photos/p00.jpg', ar: 1.0, caption: '' },
   { src: 'photos/p01.jpg', ar: 1.5, caption: '' },
@@ -47,6 +48,8 @@ const PHOTOS = [
   { src: 'photos/p40.jpg', ar: 1.0, caption: '' },
   { src: 'photos/p41.jpg', ar: 1.0, caption: '' },
   { src: 'photos/p42.jpg', ar: 1.0, caption: '' },
+  { src: 'photos/p43.jpg', ar: 0.667, caption: '' },
+  { src: 'photos/p44.jpg', ar: 0.667, caption: '' },
 ];
 /* ======================== */
 
@@ -65,11 +68,14 @@ function buildPhotos() {
   root.classList.toggle('mm-demo', /[?&]mau\b/.test(location.search));
   root.classList.toggle('mm-single', PHOTOS.length <= 1);
   root.querySelector('.mm-gallery').hidden = PHOTOS.length === 0;
+  const rest = PHOTOS.slice(1);
+  for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+  const list = PHOTOS.slice(0, 1).concat(rest);
   // only frames on screen sway, so 40+ photos stay cheap on a phone
   io = 'IntersectionObserver' in window
     ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('mm-vis', e.isIntersecting)), { root: scroller, rootMargin: '0px 200px' })
     : null;
-  PHOTOS.forEach((p, i) => {
+  list.forEach((p, i) => {
     const li = document.createElement('li');
     li.className = 'mm-photo' + (io ? '' : ' mm-vis');
     li.style.setProperty('--i', Math.min(i, 6));

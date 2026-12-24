@@ -124,7 +124,7 @@ function computeLayout(){
   const cs = getComputedStyle(GF.root);
   const safeTop = parseFloat(cs.paddingTop) || 0;   // padding-top = var(--safe-top)
   const top = safeTop + 18;
-  const bottom = (GF.replay.offsetTop || (H - 90)) - 14;
+  const bottom = ((GF.wish && GF.wish.offsetTop) || GF.replay.offsetTop || (H - 90)) - 14;
   const copyH = GF.copy.offsetHeight || 160;
   const gap = clamp(H * .028, 14, 30);
   const R = HEART.ratio;
@@ -369,6 +369,7 @@ function onHeartTap(e){
 
 function onReplay(){
   if (GF.state === 'leaving' || App.stage !== 'finale') return;
+  closeWish(true);
   GF.state = 'leaving';
   cls('is-leaving');
   later(() => {
@@ -379,6 +380,7 @@ function onReplay(){
 
 function reset(){
   clearTimers();
+  closeWish(true);
   cancelAnimationFrame(GF.raf); GF.raf = 0;
   const r = GF.root;
   r.classList.add('gf-hard');
@@ -397,6 +399,56 @@ function reset(){
     r.classList.remove('gf-hard');
     GF.mover.style.transition = '';
   }));
+}
+
+/* ---------------- wish ----------------
+   Không có máy chủ: khi em bấm gửi, điện thoại mở bảng Chia sẻ (Messenger, Zalo, iMessage...)
+   với điều ước đã soạn sẵn. Điền WISH_SMS (số điện thoại) hoặc WISH_EMAIL nếu muốn gửi thẳng
+   về một nơi khi máy không có bảng Chia sẻ. */
+const WISH_SMS = '';
+const WISH_EMAIL = '';
+const WISH_KEY = 'xmas-wish-draft';
+function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
+function openWish(){
+  if (App.stage !== 'finale') return;
+  const s = GF.wsheet;
+  if (!GF.wtext.value) { try { GF.wtext.value = localStorage.getItem(WISH_KEY) || ''; } catch (e) {} }
+  GF.wmsg.textContent = '';
+  s.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-open')));
+  setTimeout(() => GF.wtext.focus({ preventScroll: true }), 350);
+}
+function closeWish(now){
+  const s = GF.wsheet;
+  if (!s || s.hidden) return;
+  s.classList.remove('is-open');
+  GF.wtext.blur();
+  if (now === true) s.hidden = true;
+  else setTimeout(() => { if (!s.classList.contains('is-open')) s.hidden = true; }, 450);
+  if (now !== true) GF.wish.focus({ preventScroll: true });
+}
+async function sendWish(e){
+  e.preventDefault();
+  const wish = GF.wtext.value.trim();
+  if (!wish) { GF.wmsg.textContent = 'Em viết điều ước trước đã nhé.'; GF.wtext.focus(); return; }
+  const text = 'Điều ước Giáng sinh của em 🎄❤️\n\n' + wish;
+  const done = msg => {
+    GF.wmsg.textContent = msg;
+    GF.wish.classList.add('is-sent');
+    GF.wish.querySelector('span').textContent = 'Đã gửi điều ước';
+    const r = GF.wsend.getBoundingClientRect();
+    App.fx && App.fx.burst(r.left + r.width / 2, r.top, { kinds: ['heart', 'star', 'spark'], count: 34, power: 1, spread: Math.PI * 2 });
+    setTimeout(() => closeWish(), 1800);
+  };
+  if (navigator.share) {
+    try { await navigator.share({ text }); store(null); done('Điều ước đã bay đến chỗ anh rồi ❤️'); }
+    catch (err) { if (err && err.name !== 'AbortError') GF.wmsg.textContent = 'Chưa gửi được, em thử lại nhé.'; }
+    return;
+  }
+  if (WISH_SMS) { store(null); location.href = 'sms:' + WISH_SMS + '?&body=' + encodeURIComponent(text); done('Em bấm gửi tin nhắn cho anh nhé ❤️'); return; }
+  if (WISH_EMAIL) { store(null); location.href = 'mailto:' + WISH_EMAIL + '?subject=' + encodeURIComponent('Điều ước Giáng sinh của em') + '&body=' + encodeURIComponent(text); done('Em bấm gửi thư cho anh nhé ❤️'); return; }
+  try { await navigator.clipboard.writeText(text); done('Đã chép điều ước, em dán vào tin nhắn gửi anh nhé ❤️'); }
+  catch (err) { GF.wmsg.textContent = 'Em chụp màn hình điều ước gửi anh nhé ❤️'; }
 }
 
 function onResize(){
@@ -419,6 +471,17 @@ App.register('gift', {
     GF.copy = GF.root.querySelector('.gf-copy');
     GF.replay = document.getElementById('gf-replay');
     GF.hit = GF.root.querySelector('.gf-heart-hit');
+    GF.wish = document.getElementById('gf-wish');
+    GF.wsheet = document.getElementById('gf-wsheet');
+    GF.wtext = document.getElementById('gf-wtext');
+    GF.wmsg = document.getElementById('gf-wmsg');
+    GF.wsend = document.getElementById('gf-wsend');
+    GF.wish.addEventListener('click', openWish);
+    document.getElementById('gf-wform').addEventListener('submit', sendWish);
+    document.getElementById('gf-wclose').addEventListener('click', () => closeWish());
+    GF.wsheet.addEventListener('click', e => { if (e.target === GF.wsheet) closeWish(); });
+    GF.wsheet.addEventListener('keydown', e => { if (e.key === 'Escape') closeWish(); });
+    GF.wtext.addEventListener('input', () => { GF.wmsg.textContent = ''; store(GF.wtext.value); });
 
     App.on('letter:done', () => {
       if (GF.teaserShown || GF.opened) return;

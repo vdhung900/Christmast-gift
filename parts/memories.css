@@ -1,7 +1,7 @@
 #mm-root{
   position:absolute; inset:0; pointer-events:none; visibility:hidden;
   /* photo height: every frame shares it so the string hangs evenly; shrinks on short screens */
-  --ph:max(140px, min(calc(var(--vh) - 500px - var(--safe-top) - var(--safe-bottom)), calc(var(--vh) * .36), 330px));
+  --ph:max(140px, min(calc(var(--vh) - 535px - var(--safe-top) - var(--safe-bottom)), calc(var(--vh) * .36), 330px));
   --pw:calc(var(--ph) * .8);
 }
 #mm-root.is-in{ visibility:visible; }
@@ -167,4 +167,11 @@ body[data-stage="memories"] #mm-root.is-replay:not(.is-leaving) .mm-replay{ poin
 @media (prefers-reduced-motion: reduce){
   .mm-swing, .mm-track::after, #mm-root.is-nudge .mm-track{ animation:none; }
   #mm-root.is-in .mm-swipe{ animation:none; opacity:1; }
+}
+
+/* ---------- one handwritten line under the counter ---------- */
+.mm-note{
+  margin:clamp(6px, 1.2vh, 12px) 0 0; font-family:var(--font-hand); font-weight:700;
+  font-size:clamp(22px, 6vw, 28px); line-height:1.1; color:var(--champagne);
+  transform:rotate(-4deg); text-shadow:0 0 14px rgba(230,204,148,.4), 0 2px 8px rgba(4,10,12,.7);
 }
