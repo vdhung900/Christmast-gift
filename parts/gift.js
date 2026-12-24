@@ -406,6 +406,8 @@ function reset(){
    không mở ứng dụng nào khác. Cần bấm "Activate Form" trong mail FormSubmit gửi tới WISH_EMAIL một lần. */
 const WISH_EMAIL = '7dd71f7a0ef8ae5a4a62b22aebd40a17';   // mã FormSubmit thay cho địa chỉ email (thư vẫn về Gmail của anh)
 const WISH_SUBJECT = 'Thư gửi ông già Noel 🎅';
+// Web3Forms (web3forms.com): nhập email ở trang đó để nhận Access Key, dán vào đây. Có key thì dùng Web3Forms, không thì dùng FormSubmit.
+const WEB3FORMS_KEY = '';
 const WISH_KEY = 'xmas-wish-draft';
 function store(v){ try { v == null ? localStorage.removeItem(WISH_KEY) : localStorage.setItem(WISH_KEY, v); } catch (e) {} }
 function openWish(e){
@@ -439,15 +441,18 @@ async function sendWish(e){
   for (let attempt = 0; attempt < 2 && !ok; attempt++) {
     try {
       const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
-      const res = await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
-        method: 'POST', signal: ctl.signal,
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({
-          _subject: WISH_SUBJECT, _template: 'box', _captcha: 'false',
-          'Người gửi': 'Bà chã húi', 'Thư': wish,
-          'Gửi lúc': new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
-        }),
-      });
+      const when = new Date().toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' });
+      const res = WEB3FORMS_KEY
+        ? await fetch('https://api.web3forms.com/submit', {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ access_key: WEB3FORMS_KEY, subject: WISH_SUBJECT, from_name: 'Bà chã húi', 'Thư': wish, 'Gửi lúc': when }),
+          })
+        : await fetch('https://formsubmit.co/ajax/' + WISH_EMAIL, {
+            method: 'POST', signal: ctl.signal,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ _subject: WISH_SUBJECT, _template: 'box', _captcha: 'false', 'Người gửi': 'Bà chã húi', 'Thư': wish, 'Gửi lúc': when }),
+          });
       clearTimeout(to);
       const data = await res.json().catch(() => ({}));
       ok = res.ok && String(data.success) === 'true';
